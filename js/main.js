@@ -16,11 +16,19 @@
     `00 // ${data.profile.currentRole.toUpperCase()}`;
   document.getElementById("heroBio").textContent = data.profile.summary;
 
+  const SOCIAL_ICONS = {
+    linkedin: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/></svg>`,
+    artstation: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.77 16.88 3.55 20a2.1 2.1 0 0 0 1.84 1.07h11.38l-2.4-4.19H1.77Zm19.99.04a2.1 2.1 0 0 0-.31-1.1L14.87 4.44A2.1 2.1 0 0 0 13.06 3.4H9.47l10.22 17.67 1.62-2.8c.32-.55.45-.94.45-1.35ZM12.91 14.37 8.43 6.62 3.96 14.37h8.95Z"/></svg>`,
+    email: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+  };
+
   const linksHtml = data.links
-    .map(
-      (l) =>
-        `<a class="social-chip" href="${l.url}" ${l.external ? 'target="_blank" rel="noopener noreferrer"' : ""}>${l.label}</a>`
-    )
+    .map((l) => {
+      const icon = SOCIAL_ICONS[l.id] || "";
+      const cls = l.iconOnly ? "social-chip is-icon-only" : "social-chip";
+      const inner = l.iconOnly ? icon : `${icon}<span>${l.label}</span>`;
+      return `<a class="${cls}" href="${l.url}" title="${l.label}" aria-label="${l.label}" ${l.external ? 'target="_blank" rel="noopener noreferrer"' : ""}>${inner}</a>`;
+    })
     .join("");
   document.getElementById("heroSocials").innerHTML = linksHtml;
   document.getElementById("footerLinks").innerHTML = linksHtml;

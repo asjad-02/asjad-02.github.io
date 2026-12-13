@@ -1,20 +1,31 @@
 window.PORTFOLIO = {
   "profile": {
     "name": "Asjad Saqib",
-    "headline": "Unreal Engine Level Designer & Lighting Artist",
+    "headline": "Unreal Engine Artist and Product Manager",
     "currentRole": "Lead 3D Artist — Product Manager @ Sigmawave AI · Tallinn, Estonia",
     "summary": "Skilled Unreal Engine Level Designer specializing in creating immersive, optimized environments. Developed custom Level Design Blueprints and procedural workflows to streamline environment creation. Designed open-world terrain and level compositions, balancing visual quality with performance constraints. Expertise includes Unreal Engine 5, level composition, lighting, optimization, and production pipelines. Combines creative and technical strengths to deliver engaging, performant levels that add value to the team."
   },
   "links": [
     {
+      "id": "linkedin",
       "label": "LinkedIn",
       "url": "https://www.linkedin.com/in/asjad-saqib-76b4b11ba/",
-      "external": true
+      "external": true,
+      "iconOnly": true
     },
     {
+      "id": "artstation",
+      "label": "ArtStation",
+      "url": "https://asjad.artstation.com",
+      "external": true,
+      "iconOnly": true
+    },
+    {
+      "id": "email",
       "label": "vforce.asjad@gmail.com",
       "url": "mailto:vforce.asjad@gmail.com",
-      "external": false
+      "external": false,
+      "iconOnly": false
     }
   ],
   "heroVideo": "assets/video/hero/montage-loop.mp4",
