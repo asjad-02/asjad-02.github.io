@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Breakdown — Asjad Saqib</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="project-page">
+  <div class="cursor-spotlight" aria-hidden="true"></div>
+
+  <header class="site-nav">
+    <a class="nav-brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">AS</span>
+      <span>Asjad Saqib</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html#explore">← Back to Bubbles</a>
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="container project-main" id="projectRoot">
+    <!-- Populated by js/project.js -->
+  </main>
+
+  <dialog class="lightbox-dialog" id="lightboxDialog" aria-label="Image viewer">
+    <div class="lightbox-frame">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close image viewer">&times;</button>
+      <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous image">&#8249;</button>
+      <figure class="lightbox-figure">
+        <img id="lightboxImg" src="" alt="">
+        <figcaption id="lightboxCaption"></figcaption>
+      </figure>
+      <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next image">&#8250;</button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; <span id="yearNow"></span> Asjad Saqib · <a href="index.html#explore">Return to Portfolio</a></p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/project.js"></script>
+</body>
+</html>

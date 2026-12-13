@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asjad Saqib — Unreal Engine Level Designer &amp; Lighting Artist</title>
+  <meta name="description" content="Interactive portfolio of Asjad Saqib: Unreal Engine 5 Lighting, Level Design, Digimon Masters World, and technical art experiments.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#explore">Skip to portfolio bubbles</a>
+
+  <div class="cursor-spotlight" aria-hidden="true"></div>
+
+  <header class="site-nav" aria-label="Primary navigation">
+    <a class="nav-brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">AS</span>
+      <span>Asjad Saqib</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#explore">Portfolio</a>
+      <a href="#experience">Experience</a>
+      <a href="#productions">Productions</a>
+      <a href="#expertise">Expertise</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" aria-label="Introduction">
+      <div class="hero-video-layer" aria-hidden="true">
+        <video id="heroVidA" class="hero-video is-active" muted playsinline preload="auto"></video>
+        <video id="heroVidB" class="hero-video" muted playsinline preload="metadata"></video>
+        <img id="heroPosterFallback" class="hero-poster-fallback" src="assets/img/poster/feudal-japan.webp" alt="">
+      </div>
+      <div class="hero-overlay" aria-hidden="true"></div>
+
+      <div class="hero-content container">
+        <p class="hero-role-pill" id="heroCurrentRole">Lead 3D Artist — Product Manager @ Sigmawave AI · Tallinn, Estonia</p>
+        <h1 class="hero-title" id="heroName">Asjad Saqib</h1>
+        <p class="hero-subtitle" id="heroHeadline">Unreal Engine Level Designer &amp; Lighting Artist</p>
+        <p class="hero-bio" id="heroBio"></p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#explore">Explore Work Bubbles</a>
+          <div class="hero-socials" id="heroSocials"></div>
+        </div>
+      </div>
+
+      <a class="scroll-cue" href="#explore" aria-label="Scroll down to interactive portfolio bubbles">
+        <span>Scroll to explore</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 5v14M5 12l7 7 7-7"/>
+        </svg>
+      </a>
+    </section>
+
+    <!-- INTERACTIVE BUBBLE STAGE -->
+    <section id="explore" class="bubble-section" aria-label="Interactive Portfolio Categories">
+      <div class="section-header container">
+        <span class="section-eyebrow">Interactive Explorer</span>
+        <h2>Hover a Discipline to Branch Out</h2>
+        <p class="section-sub">Hover or select any core bubble to reveal its projects. Hovering a project bubble previews its reel in real time; clicking opens its full breakdown.</p>
+      </div>
+
+      <div class="bubble-stage" id="bubbleStage" data-state="idle">
+        <svg class="branch-lines" id="branchLines" aria-hidden="true"></svg>
+
+        <div class="stage-ambient-glow" aria-hidden="true"></div>
+
+        <!-- Idle / Dock Main Bubbles -->
+        <div class="main-bubbles-layer" id="mainBubblesLayer" role="group" aria-label="Portfolio categories"></div>
+
+        <!-- Expanded Center Hub -->
+        <div class="center-hub" id="centerHub" aria-live="polite" hidden>
+          <div class="center-hub-media">
+            <img id="centerHubImg" src="" alt="" hidden>
+            <video id="centerHubVid" muted playsinline loop preload="none" hidden></video>
+          </div>
+          <div class="center-hub-scrim" aria-hidden="true"></div>
+          <div class="center-hub-body">
+            <span class="center-hub-kicker" id="centerHubKicker">Category</span>
+            <h3 class="center-hub-title" id="centerHubTitle"></h3>
+            <p class="center-hub-tagline" id="centerHubTagline"></p>
+            <div class="center-hub-actions">
+              <a class="btn btn-small btn-primary" id="centerHubOpenBtn" href="#" hidden>Open Project →</a>
+              <button type="button" class="btn btn-small btn-ghost" id="collapseStageBtn" aria-label="Collapse category back to all four bubbles">All Categories</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Radial / Grid Child Bubbles -->
+        <div class="child-bubbles-layer" id="childBubblesLayer" role="list"></div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE TIMELINE -->
+    <section id="experience" class="content-section container reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">Career &amp; Teaching</span>
+        <h2>Experience</h2>
+      </div>
+      <div class="timeline" id="experienceList"></div>
+    </section>
+
+    <!-- SELECTED PRODUCTIONS / VOLUNTEER -->
+    <section id="productions" class="content-section container reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">Shipped &amp; Collaborative</span>
+        <h2>Productions &amp; Volunteer Projects</h2>
+      </div>
+      <div class="card-grid" id="productionsList"></div>
+    </section>
+
+    <!-- EDUCATION & CERTIFICATIONS -->
+    <section id="education" class="content-section container reveal">
+      <div class="two-col">
+        <div>
+          <div class="section-header">
+            <span class="section-eyebrow">Academic</span>
+            <h2>Education</h2>
+          </div>
+          <div class="stack-list" id="educationList"></div>
+        </div>
+        <div>
+          <div class="section-header">
+            <span class="section-eyebrow">Credentials</span>
+            <h2>Certifications &amp; Languages</h2>
+          </div>
+          <div class="stack-list" id="certificationsList"></div>
+          <div class="lang-row" id="languagesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERTISE -->
+    <section id="expertise" class="content-section container reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">Toolkit &amp; Craft</span>
+        <h2>Expertise</h2>
+      </div>
+      <ul class="tag-cloud" id="expertiseList"></ul>
+    </section>
+  </main>
+
+  <footer id="contact" class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <h2>Let's Build Worlds Together</h2>
+        <p>Available for Level Design, Lighting, and Technical Art collaborations.</p>
+      </div>
+      <div class="footer-links" id="footerLinks"></div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; <span id="yearNow"></span> Asjad Saqib. Built for GitHub Pages.</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
