@@ -22,7 +22,7 @@ window.PORTFOLIO = {
     {
       "id": "lighting",
       "index": "01",
-      "title": "Lighting",
+      "title": "Lighting Art",
       "tagline": "PBL relights, Lumen real-time mood, baked VR interiors, and look-dev lighting studies.",
       "poster": "assets/img/poster/feudal-japan.webp",
       "previewVideo": "assets/video/preview/feudal-japan.mp4",

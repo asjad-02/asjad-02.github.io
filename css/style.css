@@ -10,8 +10,8 @@
   --accent-2: #e59f4b;
   --accent-dim: rgba(229, 159, 75, 0.14);
   --nav-bg: rgba(11, 11, 13, 0.78);
-  --font-display: "Caveat Brush", cursive;
-  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Titillium Web", system-ui, -apple-system, sans-serif;
+  --font-body: "Freight Display Pro", "Newsreader", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -113,10 +113,10 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   margin: 0 0 0.45rem;
-  line-height: 1.04;
-  letter-spacing: 0.015em;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 
 p {
@@ -132,7 +132,7 @@ a {
 }
 
 .container {
-  width: min(1280px, calc(100% - 2.5rem));
+  width: min(1220px, calc(100% - 5.5rem));
   margin-inline: auto;
 }
 
@@ -193,7 +193,8 @@ a {
   align-items: center;
   gap: 0.65rem;
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-weight: 700;
+  font-size: 1.1rem;
   text-decoration: none;
 }
 
@@ -204,7 +205,8 @@ a {
   height: 32px;
   border-radius: 4px;
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-weight: 900;
+  font-size: 0.88rem;
   background: var(--surface-2);
   border: 1px solid var(--accent);
   color: var(--accent);
@@ -242,13 +244,13 @@ a {
   transition: color 0.6s ease;
 }
 
-/* Animated Scroll Progress Rail + Arrow */
+/* Animated Scroll Progress Rail + Larger Arrow */
 .scroll-arrow-rail {
   position: fixed;
-  right: 1.15rem;
-  top: 84px;
-  bottom: 28px;
-  width: 24px;
+  right: 1.35rem;
+  top: 82px;
+  bottom: 34px;
+  width: 48px;
   z-index: 40;
   pointer-events: none;
   display: flex;
@@ -258,10 +260,10 @@ a {
 
 .scroll-rail-track {
   position: relative;
-  width: 2px;
+  width: 3px;
   height: 100%;
   background: var(--hairline);
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .scroll-rail-fill {
@@ -271,29 +273,43 @@ a {
   right: 0;
   height: var(--scroll-pct, 0%);
   background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
+  box-shadow: 0 0 12px var(--accent);
   transition: background-color 0.5s ease, box-shadow 0.5s ease;
 }
 
 .scroll-rail-arrow {
   position: absolute;
-  top: calc(var(--scroll-pct, 0%) - 12px);
+  top: calc(var(--scroll-pct, 0%) - 26px);
   left: 50%;
   transform: translateX(-50%);
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
+  width: 46px;
+  height: 52px;
+  border-radius: 999px;
+  padding: 0;
+  pointer-events: auto;
+  cursor: pointer;
   background: var(--surface);
-  border: 1.5px solid var(--accent);
+  border: 2px solid var(--accent);
   color: var(--accent);
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-  transition: border-color 0.5s ease, color 0.5s ease, background-color 0.5s ease;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.7), 0 0 18px var(--accent-dim);
+  transition: border-color 0.5s ease, color 0.5s ease, background-color 0.5s ease, transform 0.25s ease;
+}
+
+.scroll-rail-arrow:hover {
+  background: var(--accent);
+  color: var(--bg);
+  transform: translateX(-50%) scale(1.08);
 }
 
 .scroll-rail-arrow svg {
   animation: arrowPulse 1.8s ease-in-out infinite;
+  transition: transform 0.3s ease;
+}
+
+.scroll-rail-arrow.is-at-end svg {
+  transform: rotate(180deg);
 }
 
 .scroll-next-btn {
@@ -419,6 +435,16 @@ a {
   object-fit: cover;
 }
 
+.hero-hover-video {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  z-index: 1;
+}
+
+.hero-hover-video.is-visible {
+  opacity: 1;
+}
+
 .hero-poster-fallback {
   display: none;
 }
@@ -427,13 +453,17 @@ a {
 .hero-overlay {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   background: rgba(11, 11, 13, 0.56);
   transition: background-color 0.35s ease;
 }
 
 .hero-stage[data-state="expanded"] .hero-overlay {
-  background: rgba(7, 7, 10, 0.82);
+  background: rgba(7, 7, 10, 0.80);
+}
+
+.hero-stage[data-state="expanded"][data-previewing="true"] .hero-overlay {
+  background: rgba(9, 9, 12, 0.48);
 }
 
 .branch-lines {
@@ -478,13 +508,16 @@ a {
 }
 
 .hero-title {
-  font-size: clamp(3.4rem, 6.2vw, 5.2rem);
-  margin-bottom: 0.2rem;
+  font-size: clamp(2.85rem, 5.4vw, 4.65rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.3rem;
 }
 
 .hero-subtitle {
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 600;
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
   color: var(--accent);
   margin-bottom: 1rem;
 }
@@ -514,9 +547,9 @@ a {
 
 .hero-bio {
   margin: 0;
-  font-size: clamp(0.88rem, 1.02vw, 0.96rem);
-  color: rgba(242, 239, 233, 0.92);
-  line-height: 1.55;
+  font-size: clamp(0.96rem, 1.12vw, 1.06rem);
+  color: rgba(242, 239, 233, 0.94);
+  line-height: 1.62;
 }
 
 .hero-meta-row {
@@ -682,8 +715,9 @@ a {
 
 .main-bubble-title {
   font-family: var(--font-display);
-  font-size: 1.48rem;
-  line-height: 1.05;
+  font-weight: 700;
+  font-size: 1.14rem;
+  line-height: 1.15;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
 }
 
@@ -729,9 +763,9 @@ a {
 
 .anchored-caption-title {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.55rem;
-  line-height: 1.1;
+  font-weight: 700;
+  font-size: 1.24rem;
+  line-height: 1.15;
 }
 
 .anchored-caption-note {
@@ -834,8 +868,9 @@ a {
   overflow: hidden;
   padding: 0 0.35rem;
   font-family: var(--font-display);
-  font-size: 0.92rem;
-  line-height: 1.05;
+  font-weight: 700;
+  font-size: 0.72rem;
+  line-height: 1.12;
   text-align: center;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.98);
 }
@@ -852,7 +887,8 @@ a {
 }
 
 .section-header h2 {
-  font-size: clamp(2.2rem, 3.8vw, 3.1rem);
+  font-size: clamp(1.95rem, 3.3vw, 2.65rem);
+  font-weight: 700;
 }
 
 .reveal {
@@ -904,8 +940,9 @@ a {
 
 .timeline-role {
   font-family: var(--font-display);
-  font-size: 1.55rem;
-  line-height: 1.1;
+  font-weight: 700;
+  font-size: 1.26rem;
+  line-height: 1.18;
 }
 
 .timeline-company {
@@ -925,7 +962,8 @@ a {
   margin: 0.65rem 0 0;
   padding-left: 1.1rem;
   color: var(--text-muted);
-  font-size: 0.95rem;
+  font-size: 1.02rem;
+  line-height: 1.65;
 }
 
 .timeline-bullets li + li {
@@ -950,7 +988,8 @@ a {
 }
 
 .info-card h3 {
-  font-size: 1.65rem;
+  font-size: 1.32rem;
+  font-weight: 700;
 }
 
 /* Omerta Sci-Fi subtle dual cyan/magenta edge when in Selected Projects theme */
@@ -1324,6 +1363,10 @@ body[data-theme="expertise"] #expertise .tag-pill {
 
 /* TOUCH / NARROW VIEWPORTS (< 960px or hover: none) */
 @media (hover: none), (max-width: 959px) {
+  .container {
+    width: min(1220px, calc(100% - 2rem));
+  }
+
   .nav-links,
   .scroll-arrow-rail,
   .anchored-caption {

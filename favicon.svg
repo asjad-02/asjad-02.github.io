@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <rect x="2" y="2" width="60" height="60" rx="8" fill="#0b0b0d" stroke="#e59f4b" stroke-width="2"/>
   <path d="M9 17V9h8M47 9h8v8M55 47v8h-8M17 55H9v-8" fill="none" stroke="#f2efe9" stroke-opacity="0.35" stroke-width="1.5"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Caveat Brush, cursive" font-size="29" fill="#f2efe9">AS</text>
+  <text x="32" y="40" text-anchor="middle" font-family="Titillium Web, system-ui, sans-serif" font-weight="900" font-size="25" letter-spacing="1" fill="#f2efe9">AS</text>
 </svg>

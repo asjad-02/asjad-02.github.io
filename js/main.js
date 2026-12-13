@@ -25,8 +25,12 @@
   document.getElementById("heroSocials").innerHTML = linksHtml;
   document.getElementById("footerLinks").innerHTML = linksHtml;
 
-  // Bulletproof Seamless Looping Hero Background Video
+  // Bulletproof Seamless Looping Hero Background Video + Hover Preview Layer
   const heroVid = document.getElementById("heroBgVideo");
+  const heroHoverVid = document.getElementById("heroHoverBgVideo");
+  let isHoverBgActive = false;
+  let hoverBgHideTimer = null;
+
   if (heroVid && data.heroVideo && !prefersReduced) {
     heroVid.src = data.heroVideo;
     heroVid.muted = true;
@@ -34,13 +38,14 @@
     heroVid.playsInline = true;
 
     const ensureHeroPlaying = () => {
-      if (document.hidden || prefersReduced) return;
+      if (document.hidden || prefersReduced || isHoverBgActive) return;
       if (heroVid.paused) {
         heroVid.play().catch(() => {});
       }
     };
 
     heroVid.addEventListener("ended", () => {
+      if (isHoverBgActive) return;
       heroVid.currentTime = 0;
       heroVid.play().catch(() => {});
     });
@@ -51,6 +56,36 @@
 
     heroVid.play().catch(() => {});
     setInterval(ensureHeroPlaying, 4000);
+  }
+
+  function showHoverBackground(src) {
+    if (prefersReduced || !heroHoverVid || !src) return;
+    clearTimeout(hoverBgHideTimer);
+    isHoverBgActive = true;
+    stage.dataset.previewing = "true";
+    startLoopVideo(heroHoverVid, src, null);
+    heroHoverVid.classList.add("is-visible");
+    if (heroVid && !heroVid.paused) {
+      heroVid.pause();
+    }
+  }
+
+  function clearHoverBackground() {
+    if (!isHoverBgActive) return;
+    isHoverBgActive = false;
+    delete stage.dataset.previewing;
+    if (heroVid && !prefersReduced) {
+      heroVid.play().catch(() => {});
+    }
+    if (heroHoverVid) {
+      heroHoverVid.classList.remove("is-visible");
+      clearTimeout(hoverBgHideTimer);
+      hoverBgHideTimer = setTimeout(() => {
+        if (!isHoverBgActive) {
+          stopLoopVideo(heroHoverVid, null);
+        }
+      }, 360);
+    }
   }
 
   // Helper: bulletproof looping on bubble preview <video>
@@ -390,6 +425,7 @@
         clearTimeout(collapseTimer);
         line.classList.add("is-highlighted");
         startLoopVideo(childVid, proj.preview, child);
+        showHoverBackground(proj.preview);
         setCaptionProject(proj);
 
         // Also preview on the anchored active main bubble
@@ -402,6 +438,7 @@
       const stopChildPreview = () => {
         line.classList.remove("is-highlighted");
         stopLoopVideo(childVid, child);
+        clearHoverBackground();
         if (activeCatId === cat.id) {
           restoreActiveBubbleMedia(cat, btn);
           scheduleCollapse();
@@ -439,6 +476,7 @@
             child.classList.add("is-selected");
             startLoopVideo(childVid, proj.preview, child);
             startLoopVideo(btn.querySelector(".main-bubble-vid"), proj.preview, btn);
+            showHoverBackground(proj.preview);
             mobileTitle.textContent = proj.title;
             mobileOpenBtn.href = `project.html?id=${encodeURIComponent(pid)}`;
             mobileOpenBtn.hidden = false;
@@ -462,6 +500,7 @@
   function collapseStage() {
     clearTimeout(collapseTimer);
     collapseTimer = null;
+    clearHoverBackground();
     if (!activeCatId) return;
     const prevCat = data.categories.find((c) => c.id === activeCatId);
     if (activeBtn && prevCat) {
@@ -586,6 +625,7 @@
   // Scroll-Driven Theme Switcher + Animated Scroll Arrow
   const themedSections = Array.from(document.querySelectorAll("[data-theme-section]"));
   const scrollRail = document.getElementById("scrollArrowRail");
+  const scrollRailArrowBtn = document.getElementById("scrollRailArrowBtn");
   const scrollNextBtn = document.getElementById("scrollNextBtn");
   const scrollNextLabel = document.getElementById("scrollNextLabel");
 
@@ -643,9 +683,14 @@
       }
     }
 
-    // Next-section arrow button
+    // Next-section arrow button + right rail arrow
+    const isEnd = atBottom || activeIdx >= themedSections.length - 1;
+    if (scrollRailArrowBtn) {
+      scrollRailArrowBtn.classList.toggle("is-at-end", isEnd);
+      scrollRailArrowBtn.setAttribute("aria-label", isEnd ? "Scroll back to top" : "Scroll to next section");
+    }
     if (scrollNextBtn && scrollNextLabel) {
-      if (atBottom || activeIdx >= themedSections.length - 1) {
+      if (isEnd) {
         scrollNextBtn.classList.add("is-at-end");
         scrollNextLabel.textContent = "Top";
         nextTargetSection = themedSections[0];
@@ -670,12 +715,17 @@
   window.addEventListener("resize", requestScrollUpdate, { passive: true });
   updateScrollThemeAndArrow();
 
+  function scrollToNextTarget() {
+    if (nextTargetSection) {
+      nextTargetSection.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+    }
+  }
+
   if (scrollNextBtn) {
-    scrollNextBtn.addEventListener("click", () => {
-      if (nextTargetSection) {
-        nextTargetSection.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
-      }
-    });
+    scrollNextBtn.addEventListener("click", scrollToNextTarget);
+  }
+  if (scrollRailArrowBtn) {
+    scrollRailArrowBtn.addEventListener("click", scrollToNextTarget);
   }
 
   // Scroll reveal
