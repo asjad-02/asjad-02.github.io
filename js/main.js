@@ -25,11 +25,16 @@
   document.getElementById("heroSocials").innerHTML = linksHtml;
   document.getElementById("footerLinks").innerHTML = linksHtml;
 
-  // Bulletproof Seamless Looping Hero Background Video + Hover Preview Layer
+  // Bulletproof Seamless Looping Hero Background Video + Double-Buffered Hover Preview Layer
   const heroVid = document.getElementById("heroBgVideo");
-  const heroHoverVid = document.getElementById("heroHoverBgVideo");
+  const hoverSlotA = document.getElementById("heroHoverSlotA");
+  const hoverSlotB = document.getElementById("heroHoverSlotB");
+  let activeHoverSlot = hoverSlotB;
   let isHoverBgActive = false;
-  let hoverBgHideTimer = null;
+  let hoverToken = 0;
+  let slideshowTimer = null;
+  let pauseHeroTimer = null;
+  let clearSlotsTimer = null;
 
   if (heroVid && data.heroVideo && !prefersReduced) {
     heroVid.src = data.heroVideo;
@@ -58,34 +63,139 @@
     setInterval(ensureHeroPlaying, 4000);
   }
 
-  function showHoverBackground(src) {
-    if (prefersReduced || !heroHoverVid || !src) return;
-    clearTimeout(hoverBgHideTimer);
-    isHoverBgActive = true;
-    stage.dataset.previewing = "true";
-    startLoopVideo(heroHoverVid, src, null);
-    heroHoverVid.classList.add("is-visible");
-    if (heroVid && !heroVid.paused) {
-      heroVid.pause();
+  function displayHoverSlot(kind, src, token) {
+    if (!hoverSlotA || !hoverSlotB || !src) return;
+    const nextSlot = activeHoverSlot === hoverSlotA ? hoverSlotB : hoverSlotA;
+    const prevSlot = activeHoverSlot;
+    activeHoverSlot = nextSlot;
+
+    const imgEl = nextSlot.querySelector(".hero-hover-img");
+    const vidEl = nextSlot.querySelector(".hero-hover-vid");
+    const prevVid = prevSlot.querySelector(".hero-hover-vid");
+
+    nextSlot.dataset.kind = kind;
+
+    const revealNext = () => {
+      if (token !== hoverToken) return;
+      nextSlot.classList.add("is-visible");
+      prevSlot.classList.remove("is-visible");
+      if (prevVid) {
+        setTimeout(() => {
+          if (token !== hoverToken && prevSlot.classList.contains("is-visible")) return;
+          stopLoopVideo(prevVid, null);
+        }, 620);
+      }
+    };
+
+    if (kind === "video" && vidEl) {
+      vidEl.muted = true;
+      vidEl.loop = true;
+      vidEl.playsInline = true;
+      vidEl.dataset.active = "1";
+
+      let revealed = false;
+      const doPlayAndReveal = () => {
+        if (revealed || token !== hoverToken) return;
+        revealed = true;
+        vidEl.currentTime = 0;
+        vidEl.play().catch(() => {});
+        revealNext();
+      };
+
+      if (vidEl.getAttribute("src") !== src) {
+        vidEl.src = src;
+        vidEl.addEventListener("loadeddata", doPlayAndReveal, { once: true });
+        setTimeout(doPlayAndReveal, 360);
+      } else if (vidEl.readyState >= 2) {
+        doPlayAndReveal();
+      } else {
+        vidEl.addEventListener("loadeddata", doPlayAndReveal, { once: true });
+        setTimeout(doPlayAndReveal, 360);
+      }
+    } else if (imgEl) {
+      const showImg = () => {
+        if (token !== hoverToken) return;
+        if (kind === "slideshow") {
+          imgEl.style.animation = "none";
+          void imgEl.offsetWidth;
+          imgEl.style.animation = "";
+        }
+        revealNext();
+      };
+
+      if (imgEl.getAttribute("src") === src && imgEl.complete) {
+        showImg();
+      } else {
+        imgEl.onload = showImg;
+        imgEl.src = src;
+        if (imgEl.complete) showImg();
+      }
     }
   }
 
+  function showHoverBackground(proj) {
+    if (!proj || !hoverSlotA || !hoverSlotB) return;
+    if (prefersReduced && proj.hoverMode === "video") return;
+
+    hoverToken++;
+    const token = hoverToken;
+    clearInterval(slideshowTimer);
+    slideshowTimer = null;
+    clearTimeout(pauseHeroTimer);
+    clearTimeout(clearSlotsTimer);
+
+    isHoverBgActive = true;
+    stage.dataset.previewing = "true";
+
+    const mode = proj.hoverMode || (proj.preview ? "video" : "still");
+    if (mode === "video" && proj.preview) {
+      displayHoverSlot("video", proj.preview, token);
+    } else if (mode === "slideshow" && proj.images && proj.images.length > 1) {
+      const slides = proj.images.slice(0, 6);
+      let idx = 0;
+      displayHoverSlot("slideshow", slides[0], token);
+      slideshowTimer = setInterval(() => {
+        if (token !== hoverToken) return;
+        idx = (idx + 1) % slides.length;
+        displayHoverSlot("slideshow", slides[idx], token);
+      }, 3200);
+    } else {
+      const stillSrc = (proj.images && proj.images[0]) || proj.poster;
+      displayHoverSlot("still", stillSrc, token);
+    }
+
+    pauseHeroTimer = setTimeout(() => {
+      if (isHoverBgActive && heroVid && !heroVid.paused) {
+        heroVid.pause();
+      }
+    }, 650);
+  }
+
   function clearHoverBackground() {
+    hoverToken++;
+    clearInterval(slideshowTimer);
+    slideshowTimer = null;
+    clearTimeout(pauseHeroTimer);
+
     if (!isHoverBgActive) return;
     isHoverBgActive = false;
     delete stage.dataset.previewing;
+
     if (heroVid && !prefersReduced) {
       heroVid.play().catch(() => {});
     }
-    if (heroHoverVid) {
-      heroHoverVid.classList.remove("is-visible");
-      clearTimeout(hoverBgHideTimer);
-      hoverBgHideTimer = setTimeout(() => {
-        if (!isHoverBgActive) {
-          stopLoopVideo(heroHoverVid, null);
-        }
-      }, 360);
-    }
+
+    if (hoverSlotA) hoverSlotA.classList.remove("is-visible");
+    if (hoverSlotB) hoverSlotB.classList.remove("is-visible");
+
+    clearTimeout(clearSlotsTimer);
+    clearSlotsTimer = setTimeout(() => {
+      if (isHoverBgActive) return;
+      [hoverSlotA, hoverSlotB].forEach((slot) => {
+        if (!slot) return;
+        stopLoopVideo(slot.querySelector(".hero-hover-vid"), null);
+      });
+    }, 620);
   }
 
   // Helper: bulletproof looping on bubble preview <video>
@@ -162,8 +272,10 @@
 
   function restoreActiveBubbleMedia(cat, btn) {
     if (!btn) return;
+    const bgImg = btn.querySelector(".main-bubble-bg");
     const vid = btn.querySelector(".main-bubble-vid");
     const titleEl = btn.querySelector(".main-bubble-title");
+    if (bgImg) bgImg.src = cat.poster;
     if (titleEl) titleEl.textContent = cat.title;
     startLoopVideo(vid, cat.previewVideo, btn);
     setCaptionCategory(cat);
@@ -178,7 +290,7 @@
     btn.style.setProperty("--float-delay", floatDelays[idx % floatDelays.length]);
     btn.setAttribute("aria-label", `${cat.title}, ${cat.projectIds.length} projects`);
     btn.innerHTML = `
-      <img class="main-bubble-bg" src="${cat.poster}" alt="" loading="lazy" decoding="async">
+      <img class="main-bubble-bg" src="${cat.poster}" alt="" decoding="async">
       <video class="main-bubble-vid" muted playsinline loop preload="none"></video>
       <span class="main-bubble-scrim" aria-hidden="true"></span>
       <span class="main-bubble-content">
@@ -413,7 +525,7 @@
       child.setAttribute("aria-label", `Open project: ${proj.title}`);
       child.style.setProperty("--delay", `${i * 34}ms`);
       child.innerHTML = `
-        <img src="${proj.poster}" alt="" loading="lazy" decoding="async">
+        <img src="${proj.poster}" alt="" decoding="async">
         <video muted playsinline loop preload="none"></video>
         <span class="child-bubble-scrim" aria-hidden="true"></span>
         <span class="child-bubble-label">${proj.shortTitle || proj.title}</span>
@@ -424,15 +536,23 @@
       const startChildPreview = () => {
         clearTimeout(collapseTimer);
         line.classList.add("is-highlighted");
-        startLoopVideo(childVid, proj.preview, child);
-        showHoverBackground(proj.preview);
+        if (proj.hoverMode === "video" && proj.preview) {
+          startLoopVideo(childVid, proj.preview, child);
+        }
+        showHoverBackground(proj);
         setCaptionProject(proj);
 
         // Also preview on the anchored active main bubble
+        const activeImg = btn.querySelector(".main-bubble-bg");
         const activeVid = btn.querySelector(".main-bubble-vid");
         const activeTitleEl = btn.querySelector(".main-bubble-title");
         if (activeTitleEl) activeTitleEl.textContent = proj.shortTitle || proj.title;
-        startLoopVideo(activeVid, proj.preview, btn);
+        if (proj.hoverMode === "video" && proj.preview) {
+          startLoopVideo(activeVid, proj.preview, btn);
+        } else {
+          stopLoopVideo(activeVid, btn);
+          if (activeImg) activeImg.src = proj.poster;
+        }
       };
 
       const stopChildPreview = () => {
@@ -474,9 +594,15 @@
             });
             selectedChildId = pid;
             child.classList.add("is-selected");
-            startLoopVideo(childVid, proj.preview, child);
-            startLoopVideo(btn.querySelector(".main-bubble-vid"), proj.preview, btn);
-            showHoverBackground(proj.preview);
+            if (proj.hoverMode === "video" && proj.preview) {
+              startLoopVideo(childVid, proj.preview, child);
+              startLoopVideo(btn.querySelector(".main-bubble-vid"), proj.preview, btn);
+            } else {
+              stopLoopVideo(btn.querySelector(".main-bubble-vid"), btn);
+              const activeImg = btn.querySelector(".main-bubble-bg");
+              if (activeImg) activeImg.src = proj.poster;
+            }
+            showHoverBackground(proj);
             mobileTitle.textContent = proj.title;
             mobileOpenBtn.href = `project.html?id=${encodeURIComponent(pid)}`;
             mobileOpenBtn.hidden = false;
@@ -504,7 +630,9 @@
     if (!activeCatId) return;
     const prevCat = data.categories.find((c) => c.id === activeCatId);
     if (activeBtn && prevCat) {
+      const bgImg = activeBtn.querySelector(".main-bubble-bg");
       const titleEl = activeBtn.querySelector(".main-bubble-title");
+      if (bgImg) bgImg.src = prevCat.poster;
       if (titleEl) titleEl.textContent = prevCat.title;
     }
 
@@ -673,14 +801,6 @@
     const atBottom = window.scrollY >= docH - 80;
     if (atBottom) {
       activeIdx = themedSections.length - 1;
-    }
-
-    const activeSec = themedSections[activeIdx];
-    if (activeSec) {
-      const themeName = activeSec.dataset.themeSection;
-      if (document.body.dataset.theme !== themeName) {
-        document.body.dataset.theme = themeName;
-      }
     }
 
     // Next-section arrow button + right rail arrow

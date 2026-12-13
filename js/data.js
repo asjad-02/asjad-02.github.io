@@ -107,6 +107,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/dark-knight.webp",
       "preview": "assets/video/preview/dark-knight.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/dark-knight.mp4",
@@ -134,6 +135,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/relight-dock.webp",
       "preview": "assets/video/preview/relight-dock.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/relight-dock.mp4",
@@ -168,6 +170,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/feudal-japan.webp",
       "preview": "assets/video/preview/feudal-japan.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/feudal-japan.mp4",
@@ -238,6 +241,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/guilmon-relaxing.webp",
       "preview": "assets/video/preview/guilmon-relaxing.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/guilmon-relaxing.mp4",
@@ -268,6 +272,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/stormy-badlands.webp",
       "preview": "assets/video/preview/stormy-badlands.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/stormy-badlands.mp4",
@@ -292,7 +297,8 @@ window.PORTFOLIO = {
         "Level Design"
       ],
       "poster": "assets/img/poster/omerta.webp",
-      "preview": "assets/video/preview/omerta.mp4",
+      "preview": "",
+      "hoverMode": "slideshow",
       "videos": [],
       "images": [
         "assets/img/omerta/01.webp",
@@ -320,6 +326,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/ancient-ruins.webp",
       "preview": "assets/video/preview/ancient-ruins.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/ancient-ruins.mp4",
@@ -354,6 +361,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/dragon-and-knight.webp",
       "preview": "assets/video/preview/dragon-and-knight.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/dragon-and-knight.mp4",
@@ -387,6 +395,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/baked-lighting-vr.webp",
       "preview": "assets/video/preview/baked-lighting-vr.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/baked-lighting-vr.mp4",
@@ -413,6 +422,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/metaverse-bayut.webp",
       "preview": "assets/video/preview/metaverse-bayut.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/metaverse-bayut.mp4",
@@ -437,7 +447,8 @@ window.PORTFOLIO = {
         "Product Lighting"
       ],
       "poster": "assets/img/poster/digivice.webp",
-      "preview": "assets/video/preview/digivice.mp4",
+      "preview": "",
+      "hoverMode": "still",
       "videos": [],
       "images": [
         "assets/img/digivice/01.webp"
@@ -457,6 +468,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/ocean-shore.webp",
       "preview": "assets/video/preview/ocean-shore.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/ocean-shore.mp4",
@@ -481,6 +493,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/mountain-range.webp",
       "preview": "assets/video/preview/mountain-range.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/mountain-range.mp4",
@@ -510,7 +523,8 @@ window.PORTFOLIO = {
         "4K Skin"
       ],
       "poster": "assets/img/poster/dmo-wargreymon-x.webp",
-      "preview": "assets/video/preview/dmo-wargreymon-x.mp4",
+      "preview": "",
+      "hoverMode": "slideshow",
       "videos": [],
       "images": [
         "assets/img/dmo-wargreymon-x/01.webp",
@@ -534,7 +548,8 @@ window.PORTFOLIO = {
         "Map Design"
       ],
       "poster": "assets/img/poster/dmo-amusement-park.webp",
-      "preview": "assets/video/preview/dmo-amusement-park.mp4",
+      "preview": "",
+      "hoverMode": "slideshow",
       "videos": [],
       "images": [
         "assets/img/dmo-amusement-park/01.webp",
@@ -572,6 +587,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/dmo-hidden-village.webp",
       "preview": "assets/video/preview/dmo-hidden-village.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/dmo-hidden-village.mp4",
@@ -608,6 +624,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/dmo-battle-stadium.webp",
       "preview": "assets/video/preview/dmo-battle-stadium.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/dmo-battle-stadium.mp4",
@@ -634,6 +651,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/dmo-dn-hub.webp",
       "preview": "assets/video/preview/dmo-dn-hub.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/dmo-dn-hub.mp4",
@@ -663,6 +681,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/stylized-action-rpg.webp",
       "preview": "assets/video/preview/stylized-action-rpg.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/stylized-action-rpg.mp4",
@@ -686,6 +705,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/rvt-testing.webp",
       "preview": "assets/video/preview/rvt-testing.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/rvt-testing.mp4",
@@ -709,6 +729,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/pokemon-sky-pillar.webp",
       "preview": "assets/video/preview/pokemon-sky-pillar.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/pokemon-sky-pillar.mp4",
@@ -730,6 +751,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/stylized-pond.webp",
       "preview": "assets/video/preview/stylized-pond.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/stylized-pond.mp4",
@@ -752,6 +774,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/landscape-heightmap.webp",
       "preview": "assets/video/preview/landscape-heightmap.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/landscape-heightmap.mp4",
@@ -773,6 +796,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/lost-woods.webp",
       "preview": "assets/video/preview/lost-woods.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/lost-woods.mp4",
@@ -795,7 +819,8 @@ window.PORTFOLIO = {
         "Character Render"
       ],
       "poster": "assets/img/poster/botamon.webp",
-      "preview": "assets/video/preview/botamon.mp4",
+      "preview": "",
+      "hoverMode": "still",
       "videos": [],
       "images": [
         "assets/img/botamon/01.webp"
@@ -813,7 +838,8 @@ window.PORTFOLIO = {
         "Showcase"
       ],
       "poster": "assets/img/poster/open-to-work.webp",
-      "preview": "assets/video/preview/open-to-work.mp4",
+      "preview": "",
+      "hoverMode": "still",
       "videos": [],
       "images": [
         "assets/img/open-to-work/01.webp"
@@ -833,6 +859,7 @@ window.PORTFOLIO = {
       ],
       "poster": "assets/img/poster/cell-shader.webp",
       "preview": "assets/video/preview/cell-shader.mp4",
+      "hoverMode": "video",
       "videos": [
         {
           "src": "assets/video/full/cell-shader.mp4",

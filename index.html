@@ -58,7 +58,14 @@
     <section id="explore" class="hero-stage" data-state="idle" data-theme-section="hero" aria-label="Portfolio Introduction and Interactive Disciplines">
       <div class="hero-video-layer" aria-hidden="true">
         <video id="heroBgVideo" class="hero-video" muted autoplay loop playsinline preload="auto" poster="assets/img/poster/feudal-japan.webp"></video>
-        <video id="heroHoverBgVideo" class="hero-video hero-hover-video" muted loop playsinline preload="none"></video>
+        <div id="heroHoverSlotA" class="hero-hover-slot">
+          <img class="hero-hover-img" src="" alt="">
+          <video class="hero-hover-vid" muted loop playsinline preload="none"></video>
+        </div>
+        <div id="heroHoverSlotB" class="hero-hover-slot">
+          <img class="hero-hover-img" src="" alt="">
+          <video class="hero-hover-vid" muted loop playsinline preload="none"></video>
+        </div>
         <img class="hero-poster-fallback" src="assets/img/poster/feudal-japan.webp" alt="">
       </div>
       <div class="hero-overlay" aria-hidden="true"></div>
@@ -113,52 +120,60 @@
       <div class="child-bubbles-layer" id="childBubblesLayer" role="list"></div>
     </section>
 
-    <!-- EXPERIENCE TIMELINE (Website Baseline Theme) -->
-    <section id="experience" class="content-section container reveal" data-theme-section="experience">
-      <div class="section-header">
-        <span class="mono-kicker">01 // CAREER &amp; TEACHING</span>
-        <h2>Experience</h2>
-      </div>
-      <div class="timeline" id="experienceList"></div>
-    </section>
-
-    <!-- SELECTED PROJECTS (Omerta Sci-Fi Theme) -->
-    <section id="productions" class="content-section container reveal" data-theme-section="productions">
-      <div class="section-header">
-        <span class="mono-kicker">02 // OMERTA &amp; PRODUCTIONS</span>
-        <h2>Selected Projects</h2>
-      </div>
-      <div class="card-grid" id="productionsList"></div>
-    </section>
-
-    <!-- EDUCATION & CERTIFICATIONS (Tallinn University Official Red Theme) -->
-    <section id="education" class="content-section container reveal" data-theme-section="education">
-      <div class="two-col">
-        <div>
-          <div class="section-header">
-            <span class="mono-kicker">03 // TALLINN UNIVERSITY &amp; ACADEMIC</span>
-            <h2>Education</h2>
-          </div>
-          <div class="stack-list" id="educationList"></div>
+    <!-- EXPERIENCE TIMELINE (Black blending to Omerta Blue) -->
+    <section id="experience" class="content-section section-experience reveal" data-theme-section="experience">
+      <div class="container">
+        <div class="section-header">
+          <span class="mono-kicker">01 // CAREER &amp; TEACHING</span>
+          <h2>Experience</h2>
         </div>
-        <div>
-          <div class="section-header">
-            <span class="mono-kicker">04 // CREDENTIALS &amp; LANGUAGES</span>
-            <h2>Certifications</h2>
+        <div class="timeline" id="experienceList"></div>
+      </div>
+    </section>
+
+    <!-- SELECTED PROJECTS (Omerta Sci-Fi Blue) -->
+    <section id="productions" class="content-section section-productions reveal" data-theme-section="productions">
+      <div class="container">
+        <div class="section-header">
+          <span class="mono-kicker">02 // OMERTA &amp; PRODUCTIONS</span>
+          <h2>Selected Projects</h2>
+        </div>
+        <div class="card-grid" id="productionsList"></div>
+      </div>
+    </section>
+
+    <!-- EDUCATION & CERTIFICATIONS (Tallinn University White & Red Gradient) -->
+    <section id="education" class="content-section section-education reveal" data-theme-section="education">
+      <div class="container">
+        <div class="two-col">
+          <div>
+            <div class="section-header">
+              <span class="mono-kicker">03 // TALLINN UNIVERSITY &amp; ACADEMIC</span>
+              <h2>Education</h2>
+            </div>
+            <div class="stack-list" id="educationList"></div>
           </div>
-          <div class="stack-list" id="certificationsList"></div>
-          <div class="lang-row" id="languagesList"></div>
+          <div>
+            <div class="section-header">
+              <span class="mono-kicker">04 // CREDENTIALS &amp; LANGUAGES</span>
+              <h2>Certifications</h2>
+            </div>
+            <div class="stack-list" id="certificationsList"></div>
+            <div class="lang-row" id="languagesList"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- EXPERTISE (Unreal Engine Pure Black & White Theme) -->
-    <section id="expertise" class="content-section container reveal" data-theme-section="expertise">
-      <div class="section-header">
-        <span class="mono-kicker">05 // UNREAL TOOLKIT &amp; CRAFT</span>
-        <h2>Expertise</h2>
+    <!-- EXPERTISE (Unreal Engine Black & White Gradient) -->
+    <section id="expertise" class="content-section section-expertise reveal" data-theme-section="expertise">
+      <div class="container">
+        <div class="section-header">
+          <span class="mono-kicker">05 // UNREAL TOOLKIT &amp; CRAFT</span>
+          <h2>Expertise</h2>
+        </div>
+        <ul class="tag-cloud" id="expertiseList"></ul>
       </div>
-      <ul class="tag-cloud" id="expertiseList"></ul>
     </section>
   </main>
 

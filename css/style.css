@@ -1,93 +1,18 @@
 :root {
   --bg: #0b0b0d;
-  --surface: #121216;
-  --surface-2: #18181e;
-  --hairline: rgba(242, 239, 233, 0.13);
-  --hairline-strong: rgba(242, 239, 233, 0.28);
+  --surface: rgba(16, 17, 22, 0.74);
+  --surface-2: rgba(24, 25, 32, 0.88);
+  --hairline: rgba(242, 239, 233, 0.14);
+  --hairline-strong: rgba(242, 239, 233, 0.30);
   --text: #f2efe9;
-  --text-muted: #9a958b;
+  --text-muted: #a8a39a;
   --accent: #e59f4b;
   --accent-2: #e59f4b;
-  --accent-dim: rgba(229, 159, 75, 0.14);
-  --nav-bg: rgba(11, 11, 13, 0.78);
+  --accent-dim: rgba(229, 159, 75, 0.15);
+  --nav-bg: rgba(11, 11, 13, 0.82);
   --font-display: "Titillium Web", system-ui, -apple-system, sans-serif;
   --font-body: "Freight Display Pro", "Newsreader", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-}
-
-/* Scroll-Driven Section Themes */
-body[data-theme="hero"],
-body[data-theme="contact"] {
-  --bg: #0b0b0d;
-  --surface: #121216;
-  --surface-2: #18181e;
-  --hairline: rgba(242, 239, 233, 0.13);
-  --hairline-strong: rgba(242, 239, 233, 0.28);
-  --text: #f2efe9;
-  --text-muted: #9a958b;
-  --accent: #e59f4b;
-  --accent-2: #e59f4b;
-  --accent-dim: rgba(229, 159, 75, 0.14);
-  --nav-bg: rgba(11, 11, 13, 0.78);
-}
-
-body[data-theme="experience"] {
-  --bg: #111319;
-  --surface: #181b24;
-  --surface-2: #202430;
-  --hairline: rgba(238, 240, 244, 0.13);
-  --hairline-strong: rgba(238, 240, 244, 0.28);
-  --text: #eef0f4;
-  --text-muted: #9ea4b2;
-  --accent: #d9a05b;
-  --accent-2: #d9a05b;
-  --accent-dim: rgba(217, 160, 91, 0.15);
-  --nav-bg: rgba(17, 19, 25, 0.84);
-}
-
-body[data-theme="productions"] {
-  /* Omerta Sci-Fi Cyberpunk Theme */
-  --bg: #080b16;
-  --surface: #0e1428;
-  --surface-2: #141c38;
-  --hairline: rgba(56, 217, 255, 0.24);
-  --hairline-strong: rgba(217, 70, 239, 0.45);
-  --text: #edf6ff;
-  --text-muted: #8ea6c6;
-  --accent: #38d9ff;
-  --accent-2: #d946ef;
-  --accent-dim: rgba(56, 217, 255, 0.15);
-  --nav-bg: rgba(8, 11, 22, 0.86);
-}
-
-body[data-theme="education"] {
-  /* Tallinn University Official Red Theme (#d0043c / #b20e10) */
-  --bg: #19080c;
-  --surface: #260d13;
-  --surface-2: #321119;
-  --hairline: rgba(208, 4, 60, 0.35);
-  --hairline-strong: rgba(208, 4, 60, 0.62);
-  --text: #fbf7f8;
-  --text-muted: #d6b6be;
-  --accent: #d0043c;
-  --accent-2: #b20e10;
-  --accent-dim: rgba(208, 4, 60, 0.2);
-  --nav-bg: rgba(25, 8, 12, 0.88);
-}
-
-body[data-theme="expertise"] {
-  /* Unreal Engine Pure Black & White Theme */
-  --bg: #000000;
-  --surface: #0a0a0a;
-  --surface-2: #141414;
-  --hairline: rgba(255, 255, 255, 0.25);
-  --hairline-strong: rgba(255, 255, 255, 0.55);
-  --text: #ffffff;
-  --text-muted: #a6a6a6;
-  --accent: #ffffff;
-  --accent-2: #cccccc;
-  --accent-dim: rgba(255, 255, 255, 0.12);
-  --nav-bg: rgba(0, 0, 0, 0.9);
 }
 
 *, *::before, *::after {
@@ -435,14 +360,49 @@ a {
   object-fit: cover;
 }
 
-.hero-hover-video {
+.hero-hover-slot {
+  position: absolute;
+  inset: 0;
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.hero-hover-video.is-visible {
+.hero-hover-slot.is-visible {
   opacity: 1;
+  z-index: 2;
+}
+
+.hero-hover-img,
+.hero-hover-vid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.hero-hover-slot[data-kind="video"] .hero-hover-vid {
+  opacity: 1;
+}
+
+.hero-hover-slot[data-kind="still"] .hero-hover-img {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-hover-slot[data-kind="slideshow"] .hero-hover-img {
+  opacity: 1;
+  animation: smoothZoomOut 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes smoothZoomOut {
+  from { transform: scale(1.06); }
+  to { transform: scale(1.0); }
 }
 
 .hero-poster-fallback {
@@ -453,13 +413,13 @@ a {
 .hero-overlay {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   background: rgba(11, 11, 13, 0.56);
-  transition: background-color 0.35s ease;
+  transition: background-color 0.45s ease;
 }
 
 .hero-stage[data-state="expanded"] .hero-overlay {
-  background: rgba(7, 7, 10, 0.80);
+  background: rgba(7, 7, 10, 0.78);
 }
 
 .hero-stage[data-state="expanded"][data-previewing="true"] .hero-overlay {
@@ -875,11 +835,33 @@ a {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.98);
 }
 
-/* BELOW THE FOLD CONTENT */
+/* BELOW THE FOLD CONTENT: Seamless Full-Bleed Scroll Background Gradients */
 .content-section {
-  padding: 4.5rem 0;
-  border-bottom: 1px solid var(--hairline);
-  transition: border-color 0.65s ease;
+  width: 100%;
+  padding: 5.5rem 0;
+}
+
+.section-experience {
+  background: linear-gradient(180deg, #0b0b0d 0%, #0d1018 52%, #0c1b36 100%);
+}
+
+.section-productions {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 45%, rgba(56, 217, 255, 0.14), transparent 72%),
+    linear-gradient(180deg, #0c1b36 0%, #102850 45%, #1a2134 80%, #2c1e25 100%);
+}
+
+.section-education {
+  background:
+    radial-gradient(ellipse 72% 55% at 22% 45%, rgba(255, 255, 255, 0.18), transparent 64%),
+    radial-gradient(ellipse 70% 55% at 78% 52%, rgba(208, 4, 60, 0.28), transparent 66%),
+    linear-gradient(180deg, #2c1e25 0%, #42202b 35%, #2f282c 70%, #070709 100%);
+}
+
+.section-expertise {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 48%, rgba(255, 255, 255, 0.11), transparent 68%),
+    linear-gradient(180deg, #070709 0%, #000000 35%, #08080a 85%, #0b0b0d 100%);
 }
 
 .section-header {
@@ -990,23 +972,6 @@ a {
 .info-card h3 {
   font-size: 1.32rem;
   font-weight: 700;
-}
-
-/* Omerta Sci-Fi subtle dual cyan/magenta edge when in Selected Projects theme */
-body[data-theme="productions"] #productions .info-card {
-  box-shadow: 0 0 24px rgba(56, 217, 255, 0.08), inset 0 1px 0 rgba(217, 70, 239, 0.3);
-}
-
-/* Tallinn University crisp red left accent bar on Education cards */
-body[data-theme="education"] #education .info-card {
-  border-left: 3px solid var(--accent);
-}
-
-/* Unreal Engine Pure Black & White monochrome styling on Expertise */
-body[data-theme="expertise"] #expertise .tag-pill {
-  background: #000000;
-  border-color: #ffffff;
-  color: #ffffff;
 }
 
 .info-card-kicker {
@@ -1500,7 +1465,8 @@ body[data-theme="expertise"] #expertise .tag-pill {
 
   .main-bubble,
   .scroll-next-btn svg,
-  .scroll-rail-arrow svg {
+  .scroll-rail-arrow svg,
+  .hero-hover-slot[data-kind="slideshow"] .hero-hover-img {
     animation: none !important;
   }
 
