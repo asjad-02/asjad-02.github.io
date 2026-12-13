@@ -821,12 +821,12 @@
   };
 
   const SECTION_CONFIG = {
-    hero: { stage: "chibimon", side: "center" },
-    experience: { stage: "vmon", side: "left" },
-    productions: { stage: "vdramon", side: "right" },
-    education: { stage: "aerovdramon", side: "left" },
-    expertise: { stage: "ulforce", side: "center" },
-    contact: { stage: "ulforce", side: "center" },
+    hero: { stage: "chibimon", side: "center", motion: "hop" },
+    experience: { stage: "vmon", side: "right", motion: "hop" },
+    productions: { stage: "vdramon", side: "right", motion: "hop" },
+    education: { stage: "aerovdramon", side: "right", motion: "float" },
+    expertise: { stage: "ulforce", side: "right", motion: "float" },
+    contact: { stage: "ulforce", side: "right", motion: "float" },
   };
 
   Object.values(DIGI_STAGES).forEach((frames) => {
@@ -950,9 +950,12 @@
     if (chibiComp) chibiComp.dataset.side = side;
   }
 
-  function evolveToStage(nextStage, nextSide, animate = true) {
+  function evolveToStage(nextStage, nextSide, nextMotion = "hop", animate = true) {
     setDigiSide(nextSide);
-    if (!nextStage || nextStage === currentStage) return;
+    if (!nextStage || nextStage === currentStage) {
+      if (chibiComp) chibiComp.dataset.motion = nextMotion || "hop";
+      return;
+    }
     clearTimeout(evolveSwapTimer);
     clearTimeout(evolveEndTimer);
     currentStage = nextStage;
@@ -964,6 +967,7 @@
       spawnDigiParticles(10, true, true);
       evolveSwapTimer = setTimeout(() => {
         chibiComp.dataset.stage = nextStage;
+        chibiComp.dataset.motion = nextMotion || "hop";
         applyDigiFrame();
       }, 130);
       evolveEndTimer = setTimeout(() => {
@@ -973,6 +977,7 @@
       if (chibiComp) {
         chibiComp.classList.remove("is-evolving");
         chibiComp.dataset.stage = nextStage;
+        chibiComp.dataset.motion = nextMotion || "hop";
       }
       applyDigiFrame();
     }
@@ -985,25 +990,19 @@
     if (side === "center") {
       return {
         x: cw * 0.5,
-        y: secKey === "hero" ? Math.max(200, vh - 96) : Math.max(200, vh - 114),
-      };
-    }
-    const containerW = cw >= 1080 ? Math.min(860, cw - 368) : Math.min(1220, cw - 88);
-    const gutterW = Math.max(88, (cw - containerW) * 0.5);
-    if (side === "left") {
-      return {
-        x: Math.max(76, Math.min(116, gutterW * 0.5)),
-        y: Math.max(150, Math.min(vh - 120, 130 + (vh - 260) * ratio)),
+        y: Math.max(200, vh - 96),
       };
     }
     // side === "right" (centered cleanly between card right edge and scroll arrow rail)
+    const containerW = cw >= 1080 ? Math.min(860, cw - 368) : Math.min(1220, cw - 88);
+    const gutterW = Math.max(88, (cw - containerW) * 0.5);
     const containerRight = cw - gutterW;
     const railLeft = cw - 56;
     const midRight = (containerRight + railLeft) * 0.5;
     const clampedRight = Math.max(containerRight + 68, Math.min(midRight, railLeft - 72));
     return {
       x: Math.min(railLeft - 70, clampedRight),
-      y: Math.max(150, Math.min(vh - 120, 130 + (vh - 260) * ratio)),
+      y: Math.max(150, Math.min(vh - 110, 120 + (vh - 240) * ratio)),
     };
   }
 
@@ -1051,7 +1050,7 @@
       chibiComp.dataset.hatchCenter = "false";
     }
     const cfg = SECTION_CONFIG[digiSectionKey] || SECTION_CONFIG.hero;
-    evolveToStage(cfg.stage, cfg.side, false);
+    evolveToStage(cfg.stage, cfg.side, cfg.motion, false);
     setDigiMode("idle");
     const cw = document.documentElement.clientWidth || window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
@@ -1068,6 +1067,7 @@
     chibiComp.dataset.hatchCenter = "true";
     chibiComp.dataset.stage = "egg";
     chibiComp.dataset.side = "center";
+    chibiComp.dataset.motion = "hop";
     currentStage = "egg";
     currentSide = "center";
     eggSubFrame = "idle";
@@ -1218,7 +1218,7 @@
     const cfg = SECTION_CONFIG[secKey] || SECTION_CONFIG.hero;
 
     if (!introActive) {
-      evolveToStage(cfg.stage, cfg.side, isFromScroll);
+      evolveToStage(cfg.stage, cfg.side, cfg.motion, isFromScroll);
       const pos = computeDigiTarget(cfg.side, secKey, cw, vh, ratio);
       updateDigiTargetPos(pos.x, pos.y, !isFromScroll);
 

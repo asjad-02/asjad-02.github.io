@@ -257,12 +257,6 @@ a {
   pointer-events: none;
 }
 
-.chibi-companion[data-side="left"] {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.34rem;
-}
-
 .chibi-companion[data-side="right"] {
   flex-direction: column;
   align-items: flex-end;
@@ -290,13 +284,13 @@ a {
 }
 
 .chibi-companion[data-stage="aerovdramon"] {
-  --digi-w: 90px;
-  --digi-h: 90px;
+  --digi-w: 92px;
+  --digi-h: 92px;
 }
 
 .chibi-companion[data-stage="ulforce"] {
-  --digi-w: 118px;
-  --digi-h: 94px;
+  --digi-w: 88px;
+  --digi-h: 96px;
 }
 
 .chibi-callout {
@@ -322,13 +316,16 @@ a {
 }
 
 .chibi-companion[data-stage="egg"] .chibi-callout {
-  opacity: 0;
-  transform: scale(0.86);
+  display: none !important;
 }
 
-.chibi-companion[data-side="left"] .chibi-callout {
-  max-width: 140px;
-  padding: 0.36rem 0.54rem;
+.chibi-companion[data-side="center"] .chibi-callout {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: 220px;
 }
 
 .chibi-companion[data-side="right"] .chibi-callout {
@@ -336,13 +333,11 @@ a {
   padding: 0.34rem 0.48rem;
 }
 
-.chibi-companion[data-side="left"] .chibi-callout::after,
 .chibi-companion[data-side="right"] .chibi-callout::after,
 .chibi-companion[data-side="center"] .chibi-callout::after {
   display: none;
 }
 
-.chibi-companion[data-side="left"] .chibi-speech,
 .chibi-companion[data-side="right"] .chibi-speech {
   font-size: 0.78rem;
 }
@@ -375,9 +370,9 @@ a {
 }
 
 @keyframes chibiGlitchIn {
-  0% { opacity: 0.4; transform: translateX(4px); border-color: var(--accent); }
-  50% { opacity: 0.85; transform: translateX(-2px); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% { opacity: 0.45; border-color: var(--accent); filter: brightness(1.35); }
+  50% { opacity: 0.88; filter: brightness(1.1); }
+  100% { opacity: 1; filter: none; }
 }
 
 .chibi-tag {
@@ -466,6 +461,17 @@ a {
   animation: digiShadowJump 0.42s cubic-bezier(0.33, 1, 0.68, 1) infinite;
 }
 
+/* Smooth hovering / floating animation for AeroVeedramon & UlforceVeedramon */
+.chibi-companion[data-motion="float"][data-mode="idle"] .chibi-sprite,
+.chibi-companion[data-motion="float"][data-mode="jump"] .chibi-sprite {
+  animation: digiFloatGlide 2.4s ease-in-out infinite;
+}
+
+.chibi-companion[data-motion="float"][data-mode="idle"] .digi-shadow,
+.chibi-companion[data-motion="float"][data-mode="jump"] .digi-shadow {
+  animation: digiShadowFloat 2.4s ease-in-out infinite;
+}
+
 .chibi-companion[data-mode="react"] .chibi-sprite {
   animation: digiReactHop 0.36s ease-out 1;
 }
@@ -513,6 +519,16 @@ a {
 @keyframes digiIdleBob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }
+}
+
+@keyframes digiFloatGlide {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes digiShadowFloat {
+  0%, 100% { transform: translateX(-50%) scale(0.95); opacity: 0.72; }
+  50% { transform: translateX(-50%) scale(0.74); opacity: 0.44; }
 }
 
 @keyframes digiJump {
@@ -1300,7 +1316,7 @@ a {
 }
 
 .section-expertise {
-  padding: 5.5rem 0 7.2rem;
+  padding: 5.5rem 0;
   background:
     radial-gradient(ellipse 70% 55% at 50% 48%, rgba(255, 255, 255, 0.11), transparent 68%),
     linear-gradient(180deg, #070709 0%, #000000 35%, #08080a 85%, #0b0b0d 100%);
@@ -1471,7 +1487,7 @@ a {
 
 /* Footer */
 .site-footer {
-  padding: 3rem 0 11.5rem;
+  padding: 3rem 0 5.5rem;
   background: var(--surface);
   border-top: 1px solid var(--hairline);
   transition: background-color 0.65s ease, border-color 0.65s ease;
@@ -1967,13 +1983,21 @@ a {
   }
 
   .chibi-companion[data-stage="aerovdramon"] {
-    --digi-w: 66px;
-    --digi-h: 66px;
+    --digi-w: 68px;
+    --digi-h: 68px;
   }
 
   .chibi-companion[data-stage="ulforce"] {
-    --digi-w: 80px;
-    --digi-h: 66px;
+    --digi-w: 64px;
+    --digi-h: 70px;
+  }
+
+  .chibi-companion[data-side="center"] .chibi-callout {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    max-width: 170px;
   }
 
   .chibi-sprite-btn {
@@ -2045,6 +2069,8 @@ a {
   .chibi-companion[data-mode="idle"] .chibi-sprite,
   .chibi-companion[data-mode="jump"] .chibi-sprite,
   .chibi-companion[data-mode="jump"] .digi-shadow,
+  .chibi-companion[data-motion="float"] .chibi-sprite,
+  .chibi-companion[data-motion="float"] .digi-shadow,
   .chibi-companion[data-mode="react"] .chibi-sprite,
   .chibi-companion[data-mode="burst"] .chibi-sprite,
   .chibi-companion.is-evolving .chibi-sprite,
