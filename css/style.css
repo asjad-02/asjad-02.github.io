@@ -172,10 +172,10 @@ a {
 /* Animated Scroll Progress Rail + Larger Arrow */
 .scroll-arrow-rail {
   position: fixed;
-  right: 1.35rem;
+  right: 0.75rem;
   top: 82px;
   bottom: 34px;
-  width: 48px;
+  width: 44px;
   z-index: 40;
   pointer-events: none;
   display: flex;
@@ -204,11 +204,11 @@ a {
 
 .scroll-rail-arrow {
   position: absolute;
-  top: calc(var(--scroll-pct, 0%) - 26px);
+  top: calc(var(--scroll-pct, 0%) - 24px);
   left: 50%;
   transform: translateX(-50%);
-  width: 46px;
-  height: 52px;
+  width: 42px;
+  height: 48px;
   border-radius: 999px;
   padding: 0;
   pointer-events: auto;
@@ -237,42 +237,73 @@ a {
   transform: rotate(180deg);
 }
 
-/* 5-STAGE PIXEL DIGIMON COMPANION + DIGIVOLUTION DIGITAL EFFECTS */
+/* DIGI-EGG HATCH + 5-STAGE PIXEL DIGIMON COMPANION + CHOREOGRAPHY */
 .chibi-companion {
-  --digi-size: 72px;
+  --digi-w: 72px;
+  --digi-h: 72px;
+  --digi-x: 50vw;
+  --digi-y: 44vh;
   position: fixed;
-  right: 4.45rem;
+  left: 0;
   top: 0;
-  transform: translate3d(0, var(--digi-y, 84px), 0);
+  right: auto;
+  transform: translate3d(var(--digi-x), var(--digi-y), 0) translate(-50%, -50%);
   will-change: transform;
   z-index: 44;
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
   gap: 0.65rem;
   pointer-events: none;
 }
 
+.chibi-companion[data-side="left"] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.34rem;
+}
+
+.chibi-companion[data-side="right"] {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.34rem;
+}
+
+.chibi-companion[data-stage="egg"] {
+  --digi-w: 68px;
+  --digi-h: 68px;
+}
+
+.chibi-companion[data-stage="chibimon"] {
+  --digi-w: 72px;
+  --digi-h: 72px;
+}
+
 .chibi-companion[data-stage="vmon"] {
-  --digi-size: 78px;
+  --digi-w: 78px;
+  --digi-h: 78px;
 }
 
-.chibi-companion[data-stage="paildramon"] {
-  --digi-size: 84px;
+.chibi-companion[data-stage="vdramon"] {
+  --digi-w: 84px;
+  --digi-h: 84px;
 }
 
-.chibi-companion[data-stage="imperialdramon"] {
-  --digi-size: 88px;
+.chibi-companion[data-stage="aerovdramon"] {
+  --digi-w: 90px;
+  --digi-h: 90px;
 }
 
-.chibi-companion[data-stage="paladin"] {
-  --digi-size: 92px;
+.chibi-companion[data-stage="ulforce"] {
+  --digi-w: 118px;
+  --digi-h: 94px;
 }
 
 .chibi-callout {
   position: relative;
   max-width: 215px;
-  padding: 0.48rem 0.72rem;
-  background: rgba(7, 15, 28, 0.9);
+  padding: 0.44rem 0.68rem;
+  background: rgba(7, 15, 28, 0.92);
   border: 1.5px solid #4ee2ff;
   box-shadow: 0 0 18px rgba(78, 226, 255, 0.22), inset 0 0 12px rgba(78, 226, 255, 0.08);
   color: #eef9ff;
@@ -280,6 +311,7 @@ a {
   flex-direction: column;
   gap: 0.14rem;
   pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
   background-image: repeating-linear-gradient(
     0deg,
     rgba(78, 226, 255, 0.05) 0px,
@@ -287,6 +319,32 @@ a {
     transparent 1px,
     transparent 3px
   );
+}
+
+.chibi-companion[data-stage="egg"] .chibi-callout {
+  opacity: 0;
+  transform: scale(0.86);
+}
+
+.chibi-companion[data-side="left"] .chibi-callout {
+  max-width: 140px;
+  padding: 0.36rem 0.54rem;
+}
+
+.chibi-companion[data-side="right"] .chibi-callout {
+  max-width: 128px;
+  padding: 0.34rem 0.48rem;
+}
+
+.chibi-companion[data-side="left"] .chibi-callout::after,
+.chibi-companion[data-side="right"] .chibi-callout::after,
+.chibi-companion[data-side="center"] .chibi-callout::after {
+  display: none;
+}
+
+.chibi-companion[data-side="left"] .chibi-speech,
+.chibi-companion[data-side="right"] .chibi-speech {
+  font-size: 0.78rem;
 }
 
 .chibi-callout::before {
@@ -345,8 +403,8 @@ a {
   background: transparent;
   border: 0;
   padding: 0;
-  width: var(--digi-size, 72px);
-  height: var(--digi-size, 72px);
+  width: var(--digi-w, 72px);
+  height: var(--digi-h, 72px);
   display: grid;
   place-items: center;
   transition: width 0.25s ease, height 0.25s ease;
@@ -376,12 +434,24 @@ a {
   transition: transform 0.18s ease, filter 0.25s ease;
 }
 
-.chibi-companion[data-stage="paladin"] .chibi-sprite {
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 12px rgba(255, 198, 92, 0.38));
+.chibi-companion[data-stage="ulforce"] .chibi-sprite {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 14px rgba(78, 226, 255, 0.44)) drop-shadow(0 0 18px rgba(255, 198, 92, 0.32));
 }
 
 .chibi-sprite-btn:hover .chibi-sprite {
   transform: scale(1.08);
+}
+
+.chibi-companion[data-mode="egg-drop"] .chibi-sprite {
+  animation: digiEggDrop 0.64s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.chibi-companion[data-mode="egg-wobble"] .chibi-sprite {
+  animation: digiEggWobble 0.3s ease-in-out infinite;
+}
+
+.chibi-companion[data-mode="hatch-pop"] .chibi-sprite {
+  animation: digiHatchPop 0.64s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .chibi-companion[data-mode="idle"] .chibi-sprite {
@@ -406,6 +476,38 @@ a {
 
 .chibi-companion.is-evolving .chibi-sprite {
   animation: digiEvolveFlash 0.54s ease-out 1 !important;
+}
+
+@keyframes digiEggDrop {
+  0% { transform: translateY(-190px) scale(0.84, 1.16); opacity: 0; }
+  56% { transform: translateY(6px) scale(1.16, 0.84); opacity: 1; }
+  76% { transform: translateY(-14px) scale(0.95, 1.06); }
+  90% { transform: translateY(2px) scale(1.05, 0.95); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes digiEggWobble {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-10deg) translateY(-2px) scale(1.03); }
+  75% { transform: rotate(10deg) translateY(-2px) scale(1.03); }
+}
+
+@keyframes digiHatchPop {
+  0% {
+    transform: scale(0.32) translateY(12px);
+    filter: brightness(2.8) saturate(0.2) drop-shadow(0 0 28px #ffffff) drop-shadow(0 0 22px #4ee2ff);
+  }
+  42% {
+    transform: scale(1.26) translateY(-20px);
+    filter: brightness(1.55) drop-shadow(0 0 20px #ffb86b);
+  }
+  75% {
+    transform: scale(0.95) translateY(3px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 10px rgba(78, 226, 255, 0.3));
+  }
 }
 
 @keyframes digiIdleBob {
@@ -1198,9 +1300,17 @@ a {
 }
 
 .section-expertise {
+  padding: 5.5rem 0 7.2rem;
   background:
     radial-gradient(ellipse 70% 55% at 50% 48%, rgba(255, 255, 255, 0.11), transparent 68%),
     linear-gradient(180deg, #070709 0%, #000000 35%, #08080a 85%, #0b0b0d 100%);
+}
+
+@media (min-width: 1080px) {
+  .content-section .container,
+  .site-footer .container {
+    width: min(860px, calc(100% - 23rem));
+  }
 }
 
 .section-header {
@@ -1361,7 +1471,7 @@ a {
 
 /* Footer */
 .site-footer {
-  padding: 3rem 0 4.5rem;
+  padding: 3rem 0 11.5rem;
   background: var(--surface);
   border-top: 1px solid var(--hairline);
   transition: background-color 0.65s ease, border-color 0.65s ease;
@@ -1825,7 +1935,9 @@ a {
   }
 
   .chibi-companion {
-    --digi-size: 56px;
+    --digi-w: 56px;
+    --digi-h: 56px;
+    left: auto;
     right: 0.7rem;
     bottom: 0.7rem;
     top: auto !important;
@@ -1835,22 +1947,38 @@ a {
     gap: 0.35rem;
   }
 
+  .chibi-companion[data-hatch-center="true"] {
+    left: 50%;
+    top: 44% !important;
+    right: auto;
+    bottom: auto;
+    transform: translate(-50%, -50%) !important;
+    align-items: center;
+  }
+
   .chibi-companion[data-stage="vmon"] {
-    --digi-size: 60px;
+    --digi-w: 60px;
+    --digi-h: 60px;
   }
 
-  .chibi-companion[data-stage="paildramon"] {
-    --digi-size: 64px;
+  .chibi-companion[data-stage="vdramon"] {
+    --digi-w: 64px;
+    --digi-h: 64px;
   }
 
-  .chibi-companion[data-stage="imperialdramon"],
-  .chibi-companion[data-stage="paladin"] {
-    --digi-size: 68px;
+  .chibi-companion[data-stage="aerovdramon"] {
+    --digi-w: 66px;
+    --digi-h: 66px;
+  }
+
+  .chibi-companion[data-stage="ulforce"] {
+    --digi-w: 80px;
+    --digi-h: 66px;
   }
 
   .chibi-sprite-btn {
-    width: var(--digi-size, 56px);
-    height: var(--digi-size, 56px);
+    width: var(--digi-w, 56px);
+    height: var(--digi-h, 56px);
   }
 
   .chibi-callout {
@@ -1911,6 +2039,9 @@ a {
   .scroll-next-btn svg,
   .scroll-rail-arrow svg,
   .hero-hover-slot[data-kind="slideshow"] .hero-hover-img,
+  .chibi-companion[data-mode="egg-drop"] .chibi-sprite,
+  .chibi-companion[data-mode="egg-wobble"] .chibi-sprite,
+  .chibi-companion[data-mode="hatch-pop"] .chibi-sprite,
   .chibi-companion[data-mode="idle"] .chibi-sprite,
   .chibi-companion[data-mode="jump"] .chibi-sprite,
   .chibi-companion[data-mode="jump"] .digi-shadow,

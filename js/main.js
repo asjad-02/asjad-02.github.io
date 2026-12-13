@@ -768,7 +768,7 @@
     .map((skill) => `<li class="tag-pill">${skill}</li>`)
     .join("");
 
-  // 5-Stage Digivolution Companion + Digimon Digital Effects + Scroll Arrow
+  // Digi-Egg Hatch Intro + 5-Stage Digivolution Companion + Left/Center/Right Choreography
   const themedSections = Array.from(document.querySelectorAll("[data-theme-section]"));
   const scrollRail = document.getElementById("scrollArrowRail");
   const scrollRailArrowBtn = document.getElementById("scrollRailArrowBtn");
@@ -783,6 +783,11 @@
   const chibiParticles = document.getElementById("chibiParticles");
 
   const DIGI_STAGES = {
+    egg: {
+      idle: "assets/img/digimon/egg-idle.png",
+      wobble: "assets/img/digimon/egg-wobble.png",
+      crack: "assets/img/digimon/egg-crack.png",
+    },
     chibimon: {
       idle1: "assets/img/digimon/chibimon-idle-1.png",
       idle2: "assets/img/digimon/chibimon-idle-2.png",
@@ -795,33 +800,33 @@
       jump1: "assets/img/digimon/vmon-jump-1.png",
       jump2: "assets/img/digimon/vmon-jump-2.png",
     },
-    paildramon: {
-      idle1: "assets/img/digimon/paildramon-idle-1.png",
-      idle2: "assets/img/digimon/paildramon-idle-2.png",
-      jump1: "assets/img/digimon/paildramon-jump-1.png",
-      jump2: "assets/img/digimon/paildramon-jump-2.png",
+    vdramon: {
+      idle1: "assets/img/digimon/vdramon-idle-1.png",
+      idle2: "assets/img/digimon/vdramon-idle-2.png",
+      jump1: "assets/img/digimon/vdramon-jump-1.png",
+      jump2: "assets/img/digimon/vdramon-jump-2.png",
     },
-    imperialdramon: {
-      idle1: "assets/img/digimon/imperialdramon-idle-1.png",
-      idle2: "assets/img/digimon/imperialdramon-idle-2.png",
-      jump1: "assets/img/digimon/imperialdramon-jump-1.png",
-      jump2: "assets/img/digimon/imperialdramon-jump-2.png",
+    aerovdramon: {
+      idle1: "assets/img/digimon/aerovdramon-idle-1.png",
+      idle2: "assets/img/digimon/aerovdramon-idle-2.png",
+      jump1: "assets/img/digimon/aerovdramon-jump-1.png",
+      jump2: "assets/img/digimon/aerovdramon-jump-2.png",
     },
-    paladin: {
-      idle1: "assets/img/digimon/paladin-idle-1.png",
-      idle2: "assets/img/digimon/paladin-idle-2.png",
-      jump1: "assets/img/digimon/paladin-jump-1.png",
-      jump2: "assets/img/digimon/paladin-jump-2.png",
+    ulforce: {
+      idle1: "assets/img/digimon/ulforce-idle-1.png",
+      idle2: "assets/img/digimon/ulforce-idle-2.png",
+      jump1: "assets/img/digimon/ulforce-jump-1.png",
+      jump2: "assets/img/digimon/ulforce-jump-2.png",
     },
   };
 
-  const SECTION_TO_STAGE = {
-    hero: "chibimon",
-    experience: "vmon",
-    productions: "paildramon",
-    education: "imperialdramon",
-    expertise: "paladin",
-    contact: "paladin",
+  const SECTION_CONFIG = {
+    hero: { stage: "chibimon", side: "center" },
+    experience: { stage: "vmon", side: "left" },
+    productions: { stage: "vdramon", side: "right" },
+    education: { stage: "aerovdramon", side: "left" },
+    expertise: { stage: "ulforce", side: "center" },
+    contact: { stage: "ulforce", side: "center" },
   };
 
   Object.values(DIGI_STAGES).forEach((frames) => {
@@ -840,8 +845,12 @@
     contact: "Let's build worlds together!",
   };
 
-  let digiMode = "idle"; // idle | jump | react | burst
-  let currentStage = "chibimon";
+  const shouldRunEggIntro = !prefersReduced && window.scrollY <= 120;
+  let introActive = shouldRunEggIntro;
+  let digiMode = shouldRunEggIntro ? "egg-drop" : "idle";
+  let currentStage = shouldRunEggIntro ? "egg" : "chibimon";
+  let currentSide = "center";
+  let eggSubFrame = "idle"; // idle | wobble | crack
   let digiFrameFlip = false;
   let idleTickCount = 0;
   let digiSectionKey = "hero";
@@ -850,23 +859,31 @@
   let reactResetTimer = null;
   let evolveSwapTimer = null;
   let evolveEndTimer = null;
+  let introTimers = [];
   let lastParticleAt = 0;
 
-  let currentDigiY = 84;
-  let targetDigiY = 84;
+  let currentDigiX = (document.documentElement.clientWidth || window.innerWidth || 1280) * 0.5;
+  let currentDigiY = (window.innerHeight || 800) * 0.44;
+  let targetDigiX = currentDigiX;
+  let targetDigiY = currentDigiY;
   let digiPosRaf = 0;
 
   function applyDigiFrame() {
     if (!chibiImg) return;
+    if (currentStage === "egg") {
+      const src = DIGI_STAGES.egg[eggSubFrame] || DIGI_STAGES.egg.idle;
+      if (chibiImg.getAttribute("src") !== src) chibiImg.src = src;
+      return;
+    }
     const stageFrames = DIGI_STAGES[currentStage] || DIGI_STAGES.chibimon;
-    const src =
-      digiMode === "jump"
-        ? digiFrameFlip
-          ? stageFrames.jump1
-          : stageFrames.jump2
-        : digiFrameFlip
-          ? stageFrames.idle2
-          : stageFrames.idle1;
+    let src;
+    if (digiMode === "hatch-pop" || digiMode === "react" || digiMode === "burst") {
+      src = stageFrames.jump1;
+    } else if (digiMode === "jump") {
+      src = digiFrameFlip ? stageFrames.jump1 : stageFrames.jump2;
+    } else {
+      src = digiFrameFlip ? stageFrames.idle2 : stageFrames.idle1;
+    }
     if (chibiImg.getAttribute("src") !== src) {
       chibiImg.src = src;
     }
@@ -897,7 +914,7 @@
       setTimeout(() => ring.remove(), isEvolve ? 640 : 580);
     }
 
-    while (chibiParticles.children.length > 18) {
+    while (chibiParticles.children.length > 20) {
       chibiParticles.firstElementChild.remove();
     }
 
@@ -910,7 +927,7 @@
         p.textContent = Math.random() < 0.5 ? "0" : "1";
       }
       const angle = burst ? (i / count) * Math.PI * 2 + Math.random() * 0.4 : -Math.PI * 0.5 + (Math.random() - 0.5) * 1.6;
-      const dist = burst ? (isEvolve ? 44 : 36) + Math.random() * 24 : 20 + Math.random() * 18;
+      const dist = burst ? (isEvolve ? 46 : 36) + Math.random() * 24 : 20 + Math.random() * 18;
       p.style.setProperty("--dx", `${(Math.cos(angle) * dist).toFixed(1)}px`);
       p.style.setProperty("--dy", `${(Math.sin(angle) * dist - (burst ? 4 : 14)).toFixed(1)}px`);
       chibiParticles.appendChild(p);
@@ -927,7 +944,14 @@
     applyDigiFrame();
   }
 
-  function evolveToStage(nextStage, animate = true) {
+  function setDigiSide(side) {
+    if (!side || side === currentSide) return;
+    currentSide = side;
+    if (chibiComp) chibiComp.dataset.side = side;
+  }
+
+  function evolveToStage(nextStage, nextSide, animate = true) {
+    setDigiSide(nextSide);
     if (!nextStage || nextStage === currentStage) return;
     clearTimeout(evolveSwapTimer);
     clearTimeout(evolveEndTimer);
@@ -954,7 +978,140 @@
     }
   }
 
+  function computeDigiTarget(side, secKey, cw, vh, ratio) {
+    if (introActive) {
+      return { x: cw * 0.5, y: vh * 0.44 };
+    }
+    if (side === "center") {
+      return {
+        x: cw * 0.5,
+        y: secKey === "hero" ? Math.max(200, vh - 96) : Math.max(200, vh - 114),
+      };
+    }
+    const containerW = cw >= 1080 ? Math.min(860, cw - 368) : Math.min(1220, cw - 88);
+    const gutterW = Math.max(88, (cw - containerW) * 0.5);
+    if (side === "left") {
+      return {
+        x: Math.max(76, Math.min(116, gutterW * 0.5)),
+        y: Math.max(150, Math.min(vh - 120, 130 + (vh - 260) * ratio)),
+      };
+    }
+    // side === "right" (centered cleanly between card right edge and scroll arrow rail)
+    const containerRight = cw - gutterW;
+    const railLeft = cw - 56;
+    const midRight = (containerRight + railLeft) * 0.5;
+    const clampedRight = Math.max(containerRight + 68, Math.min(midRight, railLeft - 72));
+    return {
+      x: Math.min(railLeft - 70, clampedRight),
+      y: Math.max(150, Math.min(vh - 120, 130 + (vh - 260) * ratio)),
+    };
+  }
+
+  function stepDigiPosition() {
+    digiPosRaf = 0;
+    if (!chibiComp) return;
+    const dx = targetDigiX - currentDigiX;
+    const dy = targetDigiY - currentDigiY;
+    if (Math.abs(dx) < 0.4 && Math.abs(dy) < 0.4) {
+      currentDigiX = targetDigiX;
+      currentDigiY = targetDigiY;
+      chibiComp.style.setProperty("--digi-x", `${currentDigiX.toFixed(1)}px`);
+      chibiComp.style.setProperty("--digi-y", `${currentDigiY.toFixed(1)}px`);
+      return;
+    }
+    currentDigiX += dx * 0.14;
+    currentDigiY += dy * 0.14;
+    chibiComp.style.setProperty("--digi-x", `${currentDigiX.toFixed(1)}px`);
+    chibiComp.style.setProperty("--digi-y", `${currentDigiY.toFixed(1)}px`);
+    digiPosRaf = requestAnimationFrame(stepDigiPosition);
+  }
+
+  function updateDigiTargetPos(x, y, immediate = false) {
+    targetDigiX = x;
+    targetDigiY = y;
+    if (!chibiComp) return;
+    if (immediate || prefersReduced || (isTouchLike() && !introActive)) {
+      cancelAnimationFrame(digiPosRaf);
+      digiPosRaf = 0;
+      currentDigiX = x;
+      currentDigiY = y;
+      chibiComp.style.setProperty("--digi-x", `${x.toFixed(1)}px`);
+      chibiComp.style.setProperty("--digi-y", `${y.toFixed(1)}px`);
+    } else if (!digiPosRaf) {
+      digiPosRaf = requestAnimationFrame(stepDigiPosition);
+    }
+  }
+
+  function cancelEggIntro() {
+    if (!introActive) return;
+    introActive = false;
+    introTimers.forEach((id) => clearTimeout(id));
+    introTimers = [];
+    if (chibiComp) {
+      chibiComp.dataset.hatchCenter = "false";
+    }
+    const cfg = SECTION_CONFIG[digiSectionKey] || SECTION_CONFIG.hero;
+    evolveToStage(cfg.stage, cfg.side, false);
+    setDigiMode("idle");
+    const cw = document.documentElement.clientWidth || window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    const docH = Math.max(1, document.documentElement.scrollHeight - vh);
+    const ratio = Math.max(0, Math.min(1, window.scrollY / docH));
+    const pos = computeDigiTarget(cfg.side, digiSectionKey, cw, vh, ratio);
+    updateDigiTargetPos(pos.x, pos.y, isTouchLike());
+  }
+
+  function runEggHatchIntro() {
+    if (!chibiComp) return;
+    const cw = document.documentElement.clientWidth || window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    chibiComp.dataset.hatchCenter = "true";
+    chibiComp.dataset.stage = "egg";
+    chibiComp.dataset.side = "center";
+    currentStage = "egg";
+    currentSide = "center";
+    eggSubFrame = "idle";
+    updateDigiTargetPos(cw * 0.5, vh * 0.44, true);
+    setDigiMode("egg-drop");
+
+    introTimers.push(
+      setTimeout(() => {
+        if (!introActive) return;
+        eggSubFrame = "wobble";
+        setDigiMode("egg-wobble");
+        spawnDigiParticles(3, false, false);
+      }, 650),
+      setTimeout(() => {
+        if (!introActive) return;
+        eggSubFrame = "crack";
+        applyDigiFrame();
+        spawnDigiParticles(6, true, false);
+      }, 1020),
+      setTimeout(() => {
+        if (!introActive) return;
+        currentStage = "chibimon";
+        chibiComp.dataset.stage = "chibimon";
+        setDigiMode("hatch-pop");
+        spawnDigiParticles(14, true, true);
+        setDigiMessage(DIGI_SECTION_MSG.hero, true);
+      }, 1360),
+      setTimeout(() => {
+        if (!introActive) return;
+        introActive = false;
+        chibiComp.dataset.hatchCenter = "false";
+        setDigiMode("idle");
+        const wNow = document.documentElement.clientWidth || window.innerWidth || 1280;
+        const hNow = window.innerHeight || 800;
+        const pos = computeDigiTarget("center", "hero", wNow, hNow, 0);
+        updateDigiTargetPos(pos.x, pos.y, isTouchLike());
+      }, 2050)
+    );
+  }
+
   function notifyDigiGuide(msg, emitBurst = false) {
+    if (introActive && msg) {
+      cancelEggIntro();
+    }
     digiOverrideMsg = msg || "";
     setDigiMessage(digiOverrideMsg || DIGI_SECTION_MSG[digiSectionKey], true);
     clearTimeout(reactResetTimer);
@@ -966,41 +1123,14 @@
           if (digiMode === "react") setDigiMode("idle");
         }, 380);
       }
-    } else if (digiMode !== "jump") {
+    } else if (digiMode !== "jump" && !introActive) {
       setDigiMode("idle");
-    }
-  }
-
-  function stepDigiPosition() {
-    digiPosRaf = 0;
-    if (!chibiComp) return;
-    const diff = targetDigiY - currentDigiY;
-    if (Math.abs(diff) < 0.4) {
-      currentDigiY = targetDigiY;
-      chibiComp.style.setProperty("--digi-y", `${currentDigiY.toFixed(1)}px`);
-      return;
-    }
-    currentDigiY += diff * 0.16;
-    chibiComp.style.setProperty("--digi-y", `${currentDigiY.toFixed(1)}px`);
-    digiPosRaf = requestAnimationFrame(stepDigiPosition);
-  }
-
-  function updateDigiTargetY(y, immediate = false) {
-    targetDigiY = y;
-    if (!chibiComp) return;
-    if (immediate || prefersReduced || isTouchLike()) {
-      cancelAnimationFrame(digiPosRaf);
-      digiPosRaf = 0;
-      currentDigiY = y;
-      chibiComp.style.setProperty("--digi-y", `${y.toFixed(1)}px`);
-    } else if (!digiPosRaf) {
-      digiPosRaf = requestAnimationFrame(stepDigiPosition);
     }
   }
 
   if (!prefersReduced) {
     setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || introActive) return;
       if (digiMode === "jump") {
         digiFrameFlip = !digiFrameFlip;
         applyDigiFrame();
@@ -1016,6 +1146,7 @@
 
   if (chibiBtn) {
     chibiBtn.addEventListener("click", () => {
+      if (introActive) cancelEggIntro();
       clearTimeout(reactResetTimer);
       if (!prefersReduced) {
         setDigiMode("burst");
@@ -1041,6 +1172,7 @@
 
   function updateScrollThemeAndArrow(isFromScroll = false) {
     scrollRafPending = false;
+    const cw = document.documentElement.clientWidth || window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
     const docH = Math.max(1, document.documentElement.scrollHeight - vh);
     const ratio = Math.max(0, Math.min(1, window.scrollY / docH));
@@ -1049,9 +1181,6 @@
     if (scrollRail) {
       scrollRail.style.setProperty("--scroll-pct", `${pct.toFixed(1)}%`);
     }
-
-    const nextY = Math.max(82, Math.min(vh - 116, 82 + (vh - 198) * ratio));
-    updateDigiTargetY(nextY, !isFromScroll);
 
     // Determine active section closest to 45% viewport line
     const anchorY = vh * 0.45;
@@ -1082,23 +1211,32 @@
     const sectionChanged = secKey !== digiSectionKey;
     digiSectionKey = secKey;
 
-    const targetStage = SECTION_TO_STAGE[secKey] || "chibimon";
-    evolveToStage(targetStage, isFromScroll);
+    if (isFromScroll && introActive && window.scrollY > 30) {
+      cancelEggIntro();
+    }
 
-    if (isFromScroll) {
-      digiOverrideMsg = "";
-      clearTimeout(reactResetTimer);
-      if (!prefersReduced) {
-        setDigiMode("jump");
-        spawnDigiParticles(1, false, false);
+    const cfg = SECTION_CONFIG[secKey] || SECTION_CONFIG.hero;
+
+    if (!introActive) {
+      evolveToStage(cfg.stage, cfg.side, isFromScroll);
+      const pos = computeDigiTarget(cfg.side, secKey, cw, vh, ratio);
+      updateDigiTargetPos(pos.x, pos.y, !isFromScroll);
+
+      if (isFromScroll) {
+        digiOverrideMsg = "";
+        clearTimeout(reactResetTimer);
+        if (!prefersReduced) {
+          setDigiMode("jump");
+          spawnDigiParticles(1, false, false);
+        }
+        setDigiMessage(DIGI_SECTION_MSG[secKey], sectionChanged);
+        clearTimeout(digiScrollStopTimer);
+        digiScrollStopTimer = setTimeout(() => {
+          setDigiMode("idle");
+        }, 260);
+      } else if (!digiOverrideMsg) {
+        setDigiMessage(DIGI_SECTION_MSG[secKey], false);
       }
-      setDigiMessage(DIGI_SECTION_MSG[secKey], sectionChanged);
-      clearTimeout(digiScrollStopTimer);
-      digiScrollStopTimer = setTimeout(() => {
-        setDigiMode("idle");
-      }, 260);
-    } else if (!digiOverrideMsg) {
-      setDigiMessage(DIGI_SECTION_MSG[secKey], false);
     }
 
     // Next-section arrow button + right rail arrow
@@ -1132,6 +1270,11 @@
   window.addEventListener("scroll", requestScrollUpdate, { passive: true });
   window.addEventListener("resize", () => updateScrollThemeAndArrow(false), { passive: true });
   updateScrollThemeAndArrow(false);
+  if (shouldRunEggIntro) {
+    runEggHatchIntro();
+  } else if (chibiComp) {
+    chibiComp.dataset.hatchCenter = "false";
+  }
 
   function scrollToNextTarget() {
     if (nextTargetSection) {
