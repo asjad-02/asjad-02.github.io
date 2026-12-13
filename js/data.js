@@ -3,7 +3,6 @@ window.PORTFOLIO = {
     "name": "Asjad Saqib",
     "headline": "Unreal Engine Level Designer & Lighting Artist",
     "currentRole": "Lead 3D Artist — Product Manager @ Sigmawave AI · Tallinn, Estonia",
-    "githubUrl": "https://github.com/boosted02",
     "summary": "Skilled Unreal Engine Level Designer specializing in creating immersive, optimized environments. Developed custom Level Design Blueprints and procedural workflows to streamline environment creation. Designed open-world terrain and level compositions, balancing visual quality with performance constraints. Expertise includes Unreal Engine 5, level composition, lighting, optimization, and production pipelines. Combines creative and technical strengths to deliver engaging, performant levels that add value to the team."
   },
   "links": [

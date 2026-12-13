@@ -9,7 +9,7 @@
   const yearEl = document.getElementById("yearNow");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  // Populate Hero Intro & Links (GitHub is in top nav + footer; NO ArtStation)
+  // Populate Hero Intro & Links (NO GitHub, NO ArtStation)
   document.getElementById("heroName").textContent = data.profile.name;
   document.getElementById("heroHeadline").textContent = data.profile.headline;
   document.getElementById("heroCurrentRole").textContent =
@@ -23,9 +23,7 @@
     )
     .join("");
   document.getElementById("heroSocials").innerHTML = linksHtml;
-
-  const ghLink = `<a class="social-chip" href="${data.profile.githubUrl}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>`;
-  document.getElementById("footerLinks").innerHTML = ghLink + linksHtml;
+  document.getElementById("footerLinks").innerHTML = linksHtml;
 
   // Bulletproof Seamless Looping Hero Background Video
   const heroVid = document.getElementById("heroBgVideo");
@@ -55,8 +53,8 @@
     setInterval(ensureHeroPlaying, 4000);
   }
 
-  // Helper: bulletproof looping on any bubble preview <video>
-  function startLoopVideo(videoEl, src, onReadyEl) {
+  // Helper: bulletproof looping on bubble preview <video>
+  function startLoopVideo(videoEl, src, hostEl) {
     if (prefersReduced || !videoEl || !src) return;
     videoEl.muted = true;
     videoEl.loop = true;
@@ -74,7 +72,7 @@
       });
       videoEl.dataset.loopWired = "1";
     }
-    if (onReadyEl) onReadyEl.classList.add("is-playing");
+    if (hostEl) hostEl.classList.add("is-playing");
     videoEl.currentTime = 0;
     videoEl.play().catch(() => {});
   }
@@ -87,27 +85,56 @@
     videoEl.currentTime = 0;
   }
 
-  // Interactive Top Bubble Stage
+  // Interactive In-Place Bubble Stage
   const stage = document.getElementById("explore");
   const mainLayer = document.getElementById("mainBubblesLayer");
   const childLayer = document.getElementById("childBubblesLayer");
   const branchSvg = document.getElementById("branchLines");
-  const centerHub = document.getElementById("centerHub");
-  const centerImg = document.getElementById("centerHubImg");
-  const centerVid = document.getElementById("centerHubVid");
-  const centerKicker = document.getElementById("centerHubKicker");
-  const centerTitle = document.getElementById("centerHubTitle");
-  const centerTagline = document.getElementById("centerHubTagline");
-  const centerOpenBtn = document.getElementById("centerHubOpenBtn");
-  const collapseBtn = document.getElementById("collapseStageBtn");
+
+  const anchoredCaption = document.getElementById("anchoredCaption");
+  const anchoredKicker = document.getElementById("anchoredCaptionKicker");
+  const anchoredTitle = document.getElementById("anchoredCaptionTitle");
+  const anchoredNote = document.getElementById("anchoredCaptionNote");
+
+  const mobileBar = document.getElementById("mobilePreviewBar");
+  const mobileTitle = document.getElementById("mobilePreviewTitle");
+  const mobileOpenBtn = document.getElementById("mobileOpenBtn");
+  const mobileCollapseBtn = document.getElementById("mobileCollapseBtn");
 
   let activeCatId = null;
+  let activeBtn = null;
   let selectedChildId = null;
   let hoverIntentTimer = null;
   let collapseTimer = null;
 
   const floatDelays = ["0s", "-1.4s", "-2.8s", "-4.2s"];
 
+  function setCaptionCategory(cat) {
+    if (isTouchLike()) return;
+    anchoredKicker.textContent = `${cat.index} // ${cat.projectIds.length} PROJECTS`;
+    anchoredTitle.textContent = cat.title;
+    anchoredNote.textContent = cat.tagline;
+    anchoredCaption.hidden = false;
+  }
+
+  function setCaptionProject(proj) {
+    if (isTouchLike()) return;
+    anchoredKicker.textContent = (proj.tags && proj.tags.join(" · ")) || "Project";
+    anchoredTitle.textContent = proj.title;
+    anchoredNote.textContent = proj.shortNote || "";
+    anchoredCaption.hidden = false;
+  }
+
+  function restoreActiveBubbleMedia(cat, btn) {
+    if (!btn) return;
+    const vid = btn.querySelector(".main-bubble-vid");
+    const titleEl = btn.querySelector(".main-bubble-title");
+    if (titleEl) titleEl.textContent = cat.title;
+    startLoopVideo(vid, cat.previewVideo, btn);
+    setCaptionCategory(cat);
+  }
+
+  // Create 4 anchored main bubbles
   data.categories.forEach((cat, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -132,168 +159,206 @@
       if (isTouchLike()) return;
       clearTimeout(collapseTimer);
       clearTimeout(hoverIntentTimer);
+      startLoopVideo(mainVid, cat.previewVideo, btn);
 
-      // Play representative video right on the hovered main bubble
-      if (stage.dataset.state === "idle") {
-        startLoopVideo(mainVid, cat.previewVideo, btn);
+      if (activeCatId !== cat.id) {
+        hoverIntentTimer = setTimeout(() => {
+          expandCategory(cat.id, btn);
+        }, 120);
       }
-
-      hoverIntentTimer = setTimeout(() => {
-        stopLoopVideo(mainVid, btn);
-        expandCategory(cat.id);
-      }, 160);
     });
 
     btn.addEventListener("pointerleave", () => {
+      if (isTouchLike()) return;
       clearTimeout(hoverIntentTimer);
-      stopLoopVideo(mainVid, btn);
+      if (activeCatId === cat.id) {
+        scheduleCollapse();
+      } else {
+        stopLoopVideo(mainVid, btn);
+      }
     });
 
     btn.addEventListener("click", () => {
       clearTimeout(hoverIntentTimer);
-      stopLoopVideo(mainVid, btn);
-      expandCategory(cat.id);
+      clearTimeout(collapseTimer);
+      expandCategory(cat.id, btn);
     });
 
     mainLayer.appendChild(btn);
   });
 
-  function setCenterDefault(cat) {
-    selectedChildId = null;
-    centerHub.classList.remove("is-previewing");
-    centerImg.src = cat.poster;
-    centerImg.alt = cat.title;
-    centerImg.hidden = false;
-
-    if (!prefersReduced && cat.previewVideo) {
-      centerVid.hidden = false;
-      startLoopVideo(centerVid, cat.previewVideo, null);
-    } else {
-      stopLoopVideo(centerVid, null);
-      centerVid.hidden = true;
-    }
-
-    centerKicker.textContent = `${cat.index} // ${cat.projectIds.length} PROJECTS`;
-    centerTitle.textContent = cat.title;
-    centerTagline.textContent = cat.tagline;
-    centerOpenBtn.hidden = true;
+    function scheduleCollapse() {
+    clearTimeout(collapseTimer);
+    collapseTimer = setTimeout(() => {
+      collapseTimer = null;
+      collapseStage();
+    }, 420);
   }
 
-  function previewProjectInCenter(proj) {
-    centerHub.classList.add("is-previewing");
-    centerKicker.textContent = (proj.tags && proj.tags[0]) || "Project";
-    centerTitle.textContent = proj.title;
-    centerTagline.textContent = proj.shortNote || (proj.tags ? proj.tags.join(" · ") : "");
-    centerImg.src = proj.poster;
-    centerImg.alt = proj.title;
-    centerImg.hidden = false;
+  function findBestArc(ox, oy, r, padL, padR, padT, padB) {
+    const N = 180;
+    const valid = new Array(N).fill(false);
+    let validCount = 0;
 
-    if (!prefersReduced && proj.preview) {
-      centerVid.hidden = false;
-      startLoopVideo(centerVid, proj.preview, null);
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const x = ox + Math.cos(a) * r;
+      const y = oy + Math.sin(a) * r;
+      if (x >= padL && x <= padR && y >= padT && y <= padB) {
+        valid[i] = true;
+        validCount++;
+      }
     }
+
+    if (validCount === N) {
+      return { fullCircle: true, start: -Math.PI / 2, span: Math.PI * 2 };
+    }
+    if (validCount === 0) {
+      return { fullCircle: false, start: Math.PI, span: Math.PI * 0.7 };
+    }
+
+    // Find longest contiguous run of true in circular array
+    let bestStart = 0;
+    let bestLen = 0;
+    for (let i = 0; i < N; i++) {
+      if (valid[i] && !valid[(i - 1 + N) % N]) {
+        let len = 0;
+        while (len < N && valid[(i + len) % N]) len++;
+        if (len > bestLen) {
+          bestLen = len;
+          bestStart = i;
+        }
+      }
+    }
+
+    const startRad = (bestStart / N) * Math.PI * 2;
+    const spanRad = (bestLen / N) * Math.PI * 2;
+    return { fullCircle: false, start: startRad, span: spanRad };
   }
 
-  function layoutRadialChildren(count) {
-    const rect = stage.getBoundingClientRect();
-    const w = rect.width || 1280;
-    const h = rect.height || 800;
-
+  function layoutAnchoredChildren(btn, cat) {
     const childNodes = Array.from(childLayer.querySelectorAll(".child-bubble"));
     const lines = Array.from(branchSvg.querySelectorAll(".branch-line"));
 
-    if (isTouchLike()) {
+    if (isTouchLike() || !btn) {
       branchSvg.innerHTML = "";
       childNodes.forEach((node) => {
         node.style.removeProperty("--x");
         node.style.removeProperty("--y");
         node.style.removeProperty("--size");
       });
-      centerHub.style.removeProperty("top");
       return;
     }
 
-    const headerH = 58;
-    const dockRect = mainLayer.getBoundingClientRect();
-    const dockTop = dockRect.height > 0 && dockRect.top > rect.top + headerH
-      ? dockRect.top - rect.top
-      : h - 68;
-    const usableH = dockTop - headerH;
-    const cx = w / 2;
-    const cy = headerH + usableH * 0.49;
-    centerHub.style.top = `${cy.toFixed(1)}px`;
+    const stageRect = stage.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const w = stageRect.width || 1280;
+    const h = stageRect.height || 800;
+    const ox = btnRect.left - stageRect.left + btnRect.width / 2;
+    const oy = btnRect.top - stageRect.top + btnRect.height / 2;
+    const hubRadius = btnRect.width / 2;
 
-    const innerCount = Math.min(7, count);
-    const outerCount = Math.max(0, count - innerCount);
-    const bubbleSize = usableH < 640 ? (count > 10 ? 78 : 86) : (count > 10 ? 84 : 94);
+    const count = childNodes.length;
+    const bubbleSize = count > 10 ? 78 : 86;
     const halfB = bubbleSize / 2;
-    const hubRadius = (centerHub.offsetWidth || 188) / 2;
-    const minClearR = hubRadius + halfB + 16;
 
-    const maxRx = Math.max(minClearR + 60, w / 2 - halfB - 28);
-    const maxRy = Math.max(minClearR + 10, Math.min(cy - headerH - halfB - 12, dockTop - cy - halfB - 14));
+    const padL = halfB + 22;
+    const padR = w - halfB - 22;
+    const padT = 58 + halfB + 14;
+    const padB = h - halfB - 20;
 
-    const r1y = outerCount > 0
-      ? Math.max(minClearR, Math.min(maxRy - bubbleSize - 6, maxRy * 0.62))
-      : Math.max(minClearR + 8, Math.min(maxRy * 0.85, 220));
-    const r1x = outerCount > 0
-      ? Math.max(minClearR + 30, Math.min(maxRx * 0.6, 265))
-      : Math.max(minClearR + 36, Math.min(maxRx * 0.78, 290));
-    const r2x = Math.max(r1x + bubbleSize + 24, Math.min(maxRx * 0.96, 445));
-    const r2y = maxRy;
+    let remaining = count;
+    let nodeIdx = 0;
+    let r = hubRadius + halfB + 20;
+    let ringIndex = 0;
 
-    childNodes.forEach((node, i) => {
-      const inOuter = i >= innerCount;
-      const ringIdx = inOuter ? i - innerCount : i;
-      const ringTotal = inOuter ? outerCount : innerCount;
-      const step = (Math.PI * 2) / ringTotal;
-      const offset = inOuter ? step / 2 - Math.PI / 2 : -Math.PI / 2;
-      const angle = offset + ringIdx * step;
-      const rx = inOuter ? r2x : r1x;
-      const ry = inOuter ? r2y : r1y;
+    while (remaining > 0 && ringIndex < 4) {
+      const arc = findBestArc(ox, oy, r, padL, padR, padT, padB);
+      const minSpacing = bubbleSize + 14;
+      let cap = arc.fullCircle
+        ? Math.floor((Math.PI * 2 * r) / minSpacing)
+        : Math.max(1, Math.floor((arc.span * r) / minSpacing) + 1);
 
-      const x = cx + Math.cos(angle) * rx;
-      const y = cy + Math.sin(angle) * ry;
-
-      node.style.setProperty("--x", `${x.toFixed(1)}px`);
-      node.style.setProperty("--y", `${y.toFixed(1)}px`);
-      node.style.setProperty("--size", `${bubbleSize}px`);
-
-      const line = lines[i];
-      if (line) {
-        line.setAttribute("x1", cx.toFixed(1));
-        line.setAttribute("y1", cy.toFixed(1));
-        line.setAttribute("x2", x.toFixed(1));
-        line.setAttribute("y2", y.toFixed(1));
-        const len = Math.hypot(x - cx, y - cy);
-        line.style.strokeDasharray = `${len.toFixed(1)}`;
-        if (!line.dataset.drawn) {
-          line.style.strokeDashoffset = `${len.toFixed(1)}`;
-          requestAnimationFrame(() => {
-            line.style.strokeDashoffset = "0";
-          });
-          line.dataset.drawn = "1";
-        }
+      if (ringIndex === 0 && count > 7) {
+        cap = Math.min(cap, 7);
       }
-    });
+      const take = Math.min(remaining, cap);
+
+      for (let k = 0; k < take; k++) {
+        let angle;
+        if (arc.fullCircle) {
+          const step = (Math.PI * 2) / take;
+          angle = arc.start + k * step + (ringIndex % 2 === 1 ? step / 2 : 0);
+        } else if (take === 1) {
+          angle = arc.start + arc.span / 2;
+        } else {
+          // Slight margin inset from arc edges so circles don't touch boundary tightly
+          const edgeMargin = Math.min(0.08, arc.span * 0.08);
+          const usableStart = arc.start + edgeMargin;
+          const usableSpan = Math.max(0.1, arc.span - edgeMargin * 2);
+          angle = usableStart + (k / (take - 1)) * usableSpan;
+        }
+
+        const x = Math.max(padL, Math.min(padR, ox + Math.cos(angle) * r));
+        const y = Math.max(padT, Math.min(padB, oy + Math.sin(angle) * r));
+
+        const node = childNodes[nodeIdx];
+        const line = lines[nodeIdx];
+
+        node.style.setProperty("--x", `${x.toFixed(1)}px`);
+        node.style.setProperty("--y", `${y.toFixed(1)}px`);
+        node.style.setProperty("--size", `${bubbleSize}px`);
+
+        if (line) {
+          line.setAttribute("x1", ox.toFixed(1));
+          line.setAttribute("y1", oy.toFixed(1));
+          line.setAttribute("x2", x.toFixed(1));
+          line.setAttribute("y2", y.toFixed(1));
+          const len = Math.hypot(x - ox, y - oy);
+          line.style.strokeDasharray = `${len.toFixed(1)}`;
+          if (!line.dataset.drawn) {
+            line.style.strokeDashoffset = `${len.toFixed(1)}`;
+            requestAnimationFrame(() => {
+              line.style.strokeDashoffset = "0";
+            });
+            line.dataset.drawn = "1";
+          }
+        }
+
+        nodeIdx++;
+      }
+
+      remaining -= take;
+      r += bubbleSize + 18;
+      ringIndex++;
+    }
   }
 
-  function expandCategory(catId) {
-    if (activeCatId === catId) return;
+  function expandCategory(catId, btn) {
     const cat = data.categories.find((c) => c.id === catId);
-    if (!cat) return;
+    if (!cat || !btn) return;
+    if (activeCatId === catId) return;
 
     activeCatId = catId;
+    activeBtn = btn;
+    selectedChildId = null;
     stage.dataset.state = "expanded";
-    centerHub.hidden = false;
-    collapseBtn.hidden = false;
-    setCenterDefault(cat);
 
     Array.from(mainLayer.querySelectorAll(".main-bubble")).forEach((b) => {
-      const vid = b.querySelector(".main-bubble-vid");
-      stopLoopVideo(vid, b);
-      b.classList.toggle("is-active", b.dataset.catId === catId);
+      const isMe = b === btn;
+      b.classList.toggle("is-active", isMe);
+      if (!isMe) {
+        stopLoopVideo(b.querySelector(".main-bubble-vid"), b);
+      }
     });
+
+    restoreActiveBubbleMedia(cat, btn);
+
+    if (isTouchLike()) {
+      mobileTitle.textContent = `${cat.title} (${cat.projectIds.length})`;
+      mobileOpenBtn.hidden = true;
+      mobileBar.hidden = false;
+    }
 
     childLayer.innerHTML = "";
     branchSvg.innerHTML = "";
@@ -311,7 +376,7 @@
       child.className = "child-bubble";
       child.setAttribute("role", "listitem");
       child.setAttribute("aria-label", `Open project: ${proj.title}`);
-      child.style.setProperty("--delay", `${i * 36}ms`);
+      child.style.setProperty("--delay", `${i * 34}ms`);
       child.innerHTML = `
         <img src="${proj.poster}" alt="" loading="lazy" decoding="async">
         <video muted playsinline loop preload="none"></video>
@@ -322,15 +387,25 @@
       const childVid = child.querySelector("video");
 
       const startChildPreview = () => {
+        clearTimeout(collapseTimer);
         line.classList.add("is-highlighted");
-        previewProjectInCenter(proj);
         startLoopVideo(childVid, proj.preview, child);
+        setCaptionProject(proj);
+
+        // Also preview on the anchored active main bubble
+        const activeVid = btn.querySelector(".main-bubble-vid");
+        const activeTitleEl = btn.querySelector(".main-bubble-title");
+        if (activeTitleEl) activeTitleEl.textContent = proj.shortTitle || proj.title;
+        startLoopVideo(activeVid, proj.preview, btn);
       };
 
       const stopChildPreview = () => {
         line.classList.remove("is-highlighted");
         stopLoopVideo(childVid, child);
-        setCenterDefault(cat);
+        if (activeCatId === cat.id) {
+          restoreActiveBubbleMedia(cat, btn);
+          scheduleCollapse();
+        }
       };
 
       child.addEventListener("pointerenter", () => {
@@ -362,9 +437,11 @@
             });
             selectedChildId = pid;
             child.classList.add("is-selected");
-            startChildPreview();
-            centerOpenBtn.href = `project.html?id=${encodeURIComponent(pid)}`;
-            centerOpenBtn.hidden = false;
+            startLoopVideo(childVid, proj.preview, child);
+            startLoopVideo(btn.querySelector(".main-bubble-vid"), proj.preview, btn);
+            mobileTitle.textContent = proj.title;
+            mobileOpenBtn.href = `project.html?id=${encodeURIComponent(pid)}`;
+            mobileOpenBtn.hidden = false;
             return;
           }
         }
@@ -374,7 +451,7 @@
       childLayer.appendChild(child);
     });
 
-    layoutRadialChildren(cat.projectIds.length);
+    layoutAnchoredChildren(btn, cat);
     requestAnimationFrame(() => {
       Array.from(childLayer.querySelectorAll(".child-bubble")).forEach((n) => {
         n.classList.add("is-visible");
@@ -383,31 +460,48 @@
   }
 
   function collapseStage() {
+    clearTimeout(collapseTimer);
+    collapseTimer = null;
     if (!activeCatId) return;
+    const prevCat = data.categories.find((c) => c.id === activeCatId);
+    if (activeBtn && prevCat) {
+      const titleEl = activeBtn.querySelector(".main-bubble-title");
+      if (titleEl) titleEl.textContent = prevCat.title;
+    }
+
     activeCatId = null;
+    activeBtn = null;
     selectedChildId = null;
     stage.dataset.state = "idle";
-    centerHub.hidden = true;
-    collapseBtn.hidden = true;
-    stopLoopVideo(centerVid, null);
+    anchoredCaption.hidden = true;
+    mobileBar.hidden = true;
+    mobileOpenBtn.hidden = true;
     childLayer.innerHTML = "";
     branchSvg.innerHTML = "";
+
     Array.from(mainLayer.querySelectorAll(".main-bubble")).forEach((b) => {
       b.classList.remove("is-active");
+      stopLoopVideo(b.querySelector(".main-bubble-vid"), b);
     });
   }
 
-  collapseBtn.addEventListener("click", collapseStage);
+  if (mobileCollapseBtn) {
+    mobileCollapseBtn.addEventListener("click", collapseStage);
+  }
 
   stage.addEventListener("pointerleave", () => {
     if (isTouchLike() || !activeCatId) return;
-    clearTimeout(collapseTimer);
-    collapseTimer = setTimeout(collapseStage, 650);
+    scheduleCollapse();
   });
 
-  stage.addEventListener("pointerenter", () => {
-    clearTimeout(collapseTimer);
-  });
+  stage.addEventListener("pointermove", (e) => {
+    if (isTouchLike() || !activeCatId) return;
+    if (e.target.closest(".main-bubble.is-active, .child-bubble")) {
+      clearTimeout(collapseTimer);
+    } else if (!collapseTimer) {
+      scheduleCollapse();
+    }
+  }, { passive: true });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && activeCatId) collapseStage();
@@ -415,9 +509,9 @@
 
   if (typeof ResizeObserver !== "undefined") {
     const ro = new ResizeObserver(() => {
-      if (activeCatId) {
+      if (activeCatId && activeBtn) {
         const cat = data.categories.find((c) => c.id === activeCatId);
-        if (cat) layoutRadialChildren(cat.projectIds.length);
+        if (cat) layoutAnchoredChildren(activeBtn, cat);
       }
     });
     ro.observe(stage);
@@ -488,6 +582,101 @@
   document.getElementById("expertiseList").innerHTML = data.expertise
     .map((skill) => `<li class="tag-pill">${skill}</li>`)
     .join("");
+
+  // Scroll-Driven Theme Switcher + Animated Scroll Arrow
+  const themedSections = Array.from(document.querySelectorAll("[data-theme-section]"));
+  const scrollRail = document.getElementById("scrollArrowRail");
+  const scrollNextBtn = document.getElementById("scrollNextBtn");
+  const scrollNextLabel = document.getElementById("scrollNextLabel");
+
+  const SECTION_LABELS = {
+    hero: "Portfolio",
+    experience: "Experience",
+    productions: "Selected Projects",
+    education: "Education",
+    expertise: "Expertise",
+    contact: "Contact",
+  };
+
+  let scrollRafPending = false;
+  let nextTargetSection = themedSections[1] || null;
+
+  function updateScrollThemeAndArrow() {
+    scrollRafPending = false;
+    const vh = window.innerHeight || 800;
+    const docH = Math.max(1, document.documentElement.scrollHeight - vh);
+    const pct = Math.max(0, Math.min(100, (window.scrollY / docH) * 100));
+
+    if (scrollRail) {
+      scrollRail.style.setProperty("--scroll-pct", `${pct.toFixed(1)}%`);
+    }
+
+    // Determine active section closest to 45% viewport line
+    const anchorY = vh * 0.45;
+    let activeIdx = 0;
+    let bestDist = Infinity;
+
+    themedSections.forEach((sec, idx) => {
+      const r = sec.getBoundingClientRect();
+      let dist;
+      if (r.top <= anchorY && r.bottom >= anchorY) {
+        dist = 0;
+      } else {
+        dist = Math.min(Math.abs(r.top - anchorY), Math.abs(r.bottom - anchorY));
+      }
+      if (dist < bestDist) {
+        bestDist = dist;
+        activeIdx = idx;
+      }
+    });
+
+    const atBottom = window.scrollY >= docH - 80;
+    if (atBottom) {
+      activeIdx = themedSections.length - 1;
+    }
+
+    const activeSec = themedSections[activeIdx];
+    if (activeSec) {
+      const themeName = activeSec.dataset.themeSection;
+      if (document.body.dataset.theme !== themeName) {
+        document.body.dataset.theme = themeName;
+      }
+    }
+
+    // Next-section arrow button
+    if (scrollNextBtn && scrollNextLabel) {
+      if (atBottom || activeIdx >= themedSections.length - 1) {
+        scrollNextBtn.classList.add("is-at-end");
+        scrollNextLabel.textContent = "Top";
+        nextTargetSection = themedSections[0];
+      } else {
+        scrollNextBtn.classList.remove("is-at-end");
+        const nxt = themedSections[activeIdx + 1];
+        nextTargetSection = nxt;
+        scrollNextLabel.textContent =
+          SECTION_LABELS[nxt.dataset.themeSection] || "Next";
+      }
+    }
+  }
+
+  function requestScrollUpdate() {
+    if (!scrollRafPending) {
+      scrollRafPending = true;
+      requestAnimationFrame(updateScrollThemeAndArrow);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+  updateScrollThemeAndArrow();
+
+  if (scrollNextBtn) {
+    scrollNextBtn.addEventListener("click", () => {
+      if (nextTargetSection) {
+        nextTargetSection.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+      }
+    });
+  }
 
   // Scroll reveal
   if (!prefersReduced && "IntersectionObserver" in window) {
