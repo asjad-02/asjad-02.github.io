@@ -5,18 +5,6 @@
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const coarse = window.matchMedia("(pointer: coarse)").matches;
-  if (!prefersReduced && !coarse) {
-    document.body.classList.add("has-pointer");
-    window.addEventListener(
-      "pointermove",
-      (e) => {
-        document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
-        document.documentElement.style.setProperty("--my", `${e.clientY}px`);
-      },
-      { passive: true }
-    );
-  }
 
   if (!data || !root) return;
 
@@ -30,7 +18,7 @@
       <div class="info-card" style="max-width:600px;margin:4rem auto;text-align:center;">
         <h1>Project Not Found</h1>
         <p style="color:var(--text-muted);">The requested project could not be found in this portfolio.</p>
-        <a class="btn btn-primary" href="index.html#explore" style="align-self:center;">← Back to Portfolio Bubbles</a>
+        <a class="btn btn-primary" href="index.html#explore" style="align-self:center;">← Back to Portfolio</a>
       </div>
     `;
     return;
@@ -53,7 +41,7 @@
 
   root.innerHTML = `
     <div class="project-breadcrumb">
-      <a href="index.html#explore" style="text-decoration:none;color:var(--warm);">Portfolio</a>
+      <a href="index.html#explore" style="text-decoration:none;color:var(--accent);">Portfolio</a>
       <span>/</span>
       <span>${primaryCat ? primaryCat.title : "Project"}</span>
       <span>/</span>
@@ -62,7 +50,7 @@
 
     ${
       mainVideo
-        ? `<video class="project-hero-video" src="${mainVideo.src}" poster="${proj.poster}" controls muted ${prefersReduced ? "" : "autoplay"} playsinline loop></video>`
+        ? `<video id="projectHeroVideo" class="project-hero-video" src="${mainVideo.src}" poster="${proj.poster}" controls muted ${prefersReduced ? "" : "autoplay"} playsinline loop></video>`
         : `<img class="project-hero-video" src="${(proj.images && proj.images[0]) || proj.poster}" alt="${proj.title}" style="object-fit:contain;">`
     }
 
@@ -70,15 +58,11 @@
       <div>
         <div class="project-chips">
           ${cats.map((c) => `<a class="chip" href="index.html#explore">${c.title}</a>`).join("")}
-          ${(proj.tags || []).map((t) => `<span class="tag-pill" style="padding:0.25rem 0.7rem;font-size:0.78rem;">${t}</span>`).join("")}
+          ${(proj.tags || []).map((t) => `<span class="tag-pill" style="padding:0.22rem 0.65rem;font-size:0.75rem;">${t}</span>`).join("")}
         </div>
         <h1>${proj.title}</h1>
       </div>
-      ${
-        proj.artstationUrl
-          ? `<a class="btn btn-primary" href="${proj.artstationUrl}" target="_blank" rel="noopener noreferrer">View on ArtStation ↗</a>`
-          : ""
-      }
+      <a class="btn" href="index.html#explore">← All Categories</a>
     </div>
 
     ${proj.description ? `<p class="project-description">${proj.description}</p>` : ""}
@@ -115,7 +99,7 @@
             .map(
               (v) => `
             <div class="video-card">
-              <video src="${v.src}" controls playsinline preload="metadata" poster="${proj.poster}"></video>
+              <video src="${v.src}" controls playsinline loop preload="metadata" poster="${proj.poster}"></video>
               <div class="video-card-label">${v.label || "Breakdown Clip"}</div>
             </div>
           `
@@ -181,11 +165,20 @@
         ${
           nextId
             ? `<a class="btn btn-primary" href="project.html?id=${encodeURIComponent(nextId)}">${data.projects[nextId].shortTitle || data.projects[nextId].title} →</a>`
-            : `<a class="btn" href="index.html#explore">Back to Bubbles →</a>`
+            : `<a class="btn" href="index.html#explore">Back to Portfolio →</a>`
         }
       </div>
     </nav>
   `;
+
+  // Ensure main video loops reliably
+  const heroVideoEl = document.getElementById("projectHeroVideo");
+  if (heroVideoEl && !prefersReduced) {
+    heroVideoEl.addEventListener("ended", () => {
+      heroVideoEl.currentTime = 0;
+      heroVideoEl.play().catch(() => {});
+    });
+  }
 
   // Before/After slider
   const compareWidget = document.getElementById("compareWidget");

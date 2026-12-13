@@ -3,22 +3,13 @@ window.PORTFOLIO = {
     "name": "Asjad Saqib",
     "headline": "Unreal Engine Level Designer & Lighting Artist",
     "currentRole": "Lead 3D Artist — Product Manager @ Sigmawave AI · Tallinn, Estonia",
+    "githubUrl": "https://github.com/boosted02",
     "summary": "Skilled Unreal Engine Level Designer specializing in creating immersive, optimized environments. Developed custom Level Design Blueprints and procedural workflows to streamline environment creation. Designed open-world terrain and level compositions, balancing visual quality with performance constraints. Expertise includes Unreal Engine 5, level composition, lighting, optimization, and production pipelines. Combines creative and technical strengths to deliver engaging, performant levels that add value to the team."
   },
   "links": [
     {
-      "label": "ArtStation",
-      "url": "https://asjad.artstation.com",
-      "external": true
-    },
-    {
       "label": "LinkedIn",
       "url": "https://www.linkedin.com/in/asjad-saqib-76b4b11ba/",
-      "external": true
-    },
-    {
-      "label": "GitHub",
-      "url": "https://github.com/boosted02",
       "external": true
     },
     {
@@ -27,19 +18,15 @@ window.PORTFOLIO = {
       "external": false
     }
   ],
-  "heroVideos": [
-    "assets/video/hero/feudal-japan.mp4",
-    "assets/video/hero/ancient-ruins.mp4",
-    "assets/video/hero/dragon-and-knight.mp4",
-    "assets/video/hero/dark-knight.mp4",
-    "assets/video/hero/stormy-badlands.mp4",
-    "assets/video/hero/relight-dock.mp4"
-  ],
+  "heroVideo": "assets/video/hero/montage-loop.mp4",
   "categories": [
     {
       "id": "lighting",
+      "index": "01",
       "title": "Lighting",
       "tagline": "PBL relights, Lumen real-time mood, baked VR interiors, and look-dev lighting studies.",
+      "poster": "assets/img/poster/feudal-japan.webp",
+      "previewVideo": "assets/video/preview/feudal-japan.mp4",
       "projectIds": [
         "dark-knight",
         "relight-dock",
@@ -58,8 +45,11 @@ window.PORTFOLIO = {
     },
     {
       "id": "level-design",
+      "index": "02",
       "title": "Level Design",
       "tagline": "Playable terrain, spatial composition, environmental storytelling, and 60 FPS digital twins.",
+      "poster": "assets/img/poster/ancient-ruins.webp",
+      "previewVideo": "assets/video/preview/ancient-ruins.mp4",
       "projectIds": [
         "ancient-ruins",
         "dragon-and-knight",
@@ -73,8 +63,11 @@ window.PORTFOLIO = {
     },
     {
       "id": "work-dmo",
-      "title": "Work — Digimon Masters World",
-      "tagline": "Production level design, Gamebryo world-building, boss arenas, and HD texture pipelines.",
+      "index": "03",
+      "title": "Work",
+      "tagline": "Digimon Masters World production maps, boss arenas, and HD texture pipelines.",
+      "poster": "assets/img/poster/dmo-dn-hub.webp",
+      "previewVideo": "assets/video/preview/dmo-dn-hub.mp4",
       "projectIds": [
         "dmo-wargreymon-x",
         "dmo-amusement-park",
@@ -85,8 +78,11 @@ window.PORTFOLIO = {
     },
     {
       "id": "learning",
+      "index": "04",
       "title": "Learning & Practice",
       "tagline": "Shader experiments, RVT studies, Gaea heightmaps, stylized scenes, and early tests.",
+      "poster": "assets/img/poster/lost-woods.webp",
+      "previewVideo": "assets/video/preview/lost-woods.mp4",
       "projectIds": [
         "stylized-action-rpg",
         "rvt-testing",
@@ -104,7 +100,6 @@ window.PORTFOLIO = {
     "dark-knight": {
       "title": "Unreal Engine Dark Knight",
       "shortTitle": "Dark Knight",
-      "artstationUrl": "https://asjad.artstation.com/projects/zzOqDw",
       "description": "Lighting practice on Dark Knight Character asset from FAB: https://www.fab.com/listings/d237534b-9ba7-4c48-8cd9-8a1fd1965119",
       "shortNote": "Lighting practice on Dark Knight Character asset from FAB: https://www.fab.com/listings/d237534b-9ba7-4c48-8cd9-8a1fd1965119",
       "tags": [
@@ -131,7 +126,6 @@ window.PORTFOLIO = {
     "relight-dock": {
       "title": "Unreal Engine 5 PBL-Relight Dock",
       "shortTitle": "PBL-Relight Dock",
-      "artstationUrl": "https://asjad.artstation.com/projects/ayY1bR",
       "description": "Relighting the scene from DOCKS VOL.4 asset pack by Dekogon Studios.\nI added a different grass using the GPU based PCG.\nAdjusted the lighting and volumetric atmosphere while also adjusting the landscape with proper trees.\nThe environment was re-adjusted into an optimized game-ready area.",
       "shortNote": "Relighting the scene from DOCKS VOL.4 asset pack by Dekogon Studios.",
       "tags": [
@@ -166,7 +160,6 @@ window.PORTFOLIO = {
     "feudal-japan": {
       "title": "UE5 PBL-Relight Feudal Japan --- Breakdown",
       "shortTitle": "Feudal Japan PBL",
-      "artstationUrl": "https://asjad.artstation.com/projects/o0Obaw",
       "description": "Here is my input on using the PBL for Feudal Japan by Meshingun. I went with the Golden Hour light. Breakdown is mentioned. The environment is running smoothly in-engine at around 60-70fps on my RTX 4060 laptop.",
       "shortNote": "Here is my input on using the PBL for Feudal Japan by Meshingun. I went with the Golden Hour light. Breakdown is mentioned. The environment is running smoothly in-engine at around 60-70fps on my RTX 4060 laptop.",
       "tags": [
@@ -237,7 +230,6 @@ window.PORTFOLIO = {
     "guilmon-relaxing": {
       "title": "Unreal Engine 5 Guilmon Relaxing.",
       "shortTitle": "Guilmon Relaxing",
-      "artstationUrl": "https://asjad.artstation.com/projects/1N5gPG",
       "description": "This artwork was made in Unreal Engine 5. I followed some documentation and tutorials to create this Anime Cell Shader material in Unreal Engine. Just wanted to combine both the anime and realistic view on this while refreshing the Lighting skill.",
       "shortNote": "This artwork was made in Unreal Engine 5. I followed some documentation and tutorials to create this Anime Cell Shader material in Unreal Engine. Just wanted to combine both the anime and realistic view on this while refreshing the Lighting skill.",
       "tags": [
@@ -268,7 +260,6 @@ window.PORTFOLIO = {
     "stormy-badlands": {
       "title": "Stormy Badlands in Unreal Engine 5",
       "shortTitle": "Stormy Badlands",
-      "artstationUrl": "https://asjad.artstation.com/projects/8BJbVn",
       "description": "Stormy Badlands in Unreal Engine 5 using Lumen.",
       "shortNote": "Stormy Badlands in Unreal Engine 5 using Lumen.",
       "tags": [
@@ -293,7 +284,6 @@ window.PORTFOLIO = {
     "omerta": {
       "title": "Omerta Environment Design Unreal Engine",
       "shortTitle": "Omerta City",
-      "artstationUrl": "https://asjad.artstation.com/projects/Nq21rz",
       "description": "These are some environments I had worked on for Omerta Cinematic trailer.\n\n• Designed dense Cyberpunk environments in Unreal Engine 5, utilizing Lumen to manage complex neon lighting and real-time reflections on wet surfaces.\n• Created high-fidelity sci-fi architecture, combining modular asset kits with custom texturing to build a cohesive futuristic city.\n• Managed post-processing volumes to achieve the distinct high-contrast, volumetric mood required for the game's art style.",
       "shortNote": "These are some environments I had worked on for Omerta Cinematic trailer.",
       "tags": [
@@ -322,7 +312,6 @@ window.PORTFOLIO = {
     "ancient-ruins": {
       "title": "Ancient Ruins Unreal Engine 5",
       "shortTitle": "Ancient Ruins",
-      "artstationUrl": "https://asjad.artstation.com/projects/L4BNkv",
       "description": "Ancient Ruins in Unreal Engine 5 using Lumen as lighting—this one’s lit in more ways than one ⚔️\nInspired by immersive fantasy worlds, I aimed to blend realism and atmosphere for that next-level vibe.",
       "shortNote": "Ancient Ruins in Unreal Engine 5 using Lumen as lighting—this one’s lit in more ways than one ⚔️",
       "tags": [
@@ -357,7 +346,6 @@ window.PORTFOLIO = {
     "dragon-and-knight": {
       "title": "Dragon and Knight Unreal engine 5 Lumen",
       "shortTitle": "Dragon & Knight",
-      "artstationUrl": "https://asjad.artstation.com/projects/P664yo",
       "description": "",
       "shortNote": "UE5 · Lumen · Cinematics",
       "tags": [
@@ -391,7 +379,6 @@ window.PORTFOLIO = {
     "baked-lighting-vr": {
       "title": "Baked Lighting VR/Standalone Interior Unreal Engine 4 (Bayut Studios)",
       "shortTitle": "Baked Lighting VR",
-      "artstationUrl": "https://asjad.artstation.com/projects/x3VoVO",
       "description": "One of the many VR interior with baked lighting I did during my time with Bayut Studios.",
       "shortNote": "One of the many VR interior with baked lighting I did during my time with Bayut Studios.",
       "tags": [
@@ -418,7 +405,6 @@ window.PORTFOLIO = {
     "metaverse-bayut": {
       "title": "Metaverse Project/Application in Unreal Engine (Bayut Studios)",
       "shortTitle": "700-Apt Digital Twin",
-      "artstationUrl": "https://asjad.artstation.com/projects/zxVnVZ",
       "description": "One of the unique projects I contributed while I was at Bayut Studios. This environment consist of 500-600 houses rendering real time using Lumen. Easily hitting 60FPS on RTX 4060.\n\nI was the sole developer who built this digital twin of ~700 apartments for a residential community in Saudi Arabia during my time at Bayut Studios / DubizzleLabs.",
       "shortNote": "One of the unique projects I contributed while I was at Bayut Studios. This environment consist of 500-600 houses rendering real time using Lumen. Easily hitting 60FPS on RTX 4060.",
       "tags": [
@@ -445,7 +431,6 @@ window.PORTFOLIO = {
     "digivice": {
       "title": "Digivice in Unreal Engine 5",
       "shortTitle": "Digivice UE5",
-      "artstationUrl": "https://asjad.artstation.com/projects/YGaNld",
       "description": "Just a random imagine render of a Digivice model.",
       "shortNote": "Just a random imagine render of a Digivice model.",
       "tags": [
@@ -464,7 +449,6 @@ window.PORTFOLIO = {
     "ocean-shore": {
       "title": "Ocean Shore in Unreal Engine",
       "shortTitle": "Ocean Shore",
-      "artstationUrl": "https://asjad.artstation.com/projects/ZlaXv0",
       "description": "Just a random render of an Ocean shore environment I setup in my free time.\nAssets are from Megascan and Water is the default Unreal engine one.",
       "shortNote": "Just a random render of an Ocean shore environment I setup in my free time.",
       "tags": [
@@ -489,7 +473,6 @@ window.PORTFOLIO = {
     "mountain-range": {
       "title": "Mountain Range in Unreal Engine 5",
       "shortTitle": "Mountain Range",
-      "artstationUrl": "https://asjad.artstation.com/projects/Xgw9y3",
       "description": "Used Megascan and a bunch of different assets to get this somewhat realistic look of this area. Landscape is generated through Gaea.",
       "shortNote": "Used Megascan and a bunch of different assets to get this somewhat realistic look of this area. Landscape is generated through Gaea.",
       "tags": [
@@ -520,7 +503,6 @@ window.PORTFOLIO = {
     "dmo-wargreymon-x": {
       "title": "Digimon Masters Online (DMO) Wargreymon X HD-Skin",
       "shortTitle": "Wargreymon X HD",
-      "artstationUrl": "https://asjad.artstation.com/projects/dKwVxA",
       "description": "AI Upscaled the Textures from 1K to 4K and then used Substance painter to enhance the overall colors and look of the Textures. Making it Look more advance according to the non-PBR workflow of the game engine.",
       "shortNote": "AI Upscaled the Textures from 1K to 4K and then used Substance painter to enhance the overall colors and look of the Textures. Making it Look more advance according to the non-PBR workflow of the game engine.",
       "tags": [
@@ -545,7 +527,6 @@ window.PORTFOLIO = {
     "dmo-amusement-park": {
       "title": "Digimon Masters Online Amusement Park in an I-Land Map.",
       "shortTitle": "I-Land Amusement Park",
-      "artstationUrl": "https://asjad.artstation.com/projects/4N83vW",
       "description": "",
       "shortNote": "Gamebryo · 3DS Max · Map Design",
       "tags": [
@@ -583,7 +564,6 @@ window.PORTFOLIO = {
     "dmo-hidden-village": {
       "title": "Hidden Village Open World Area Digimon Masters Online.",
       "shortTitle": "Hidden Village",
-      "artstationUrl": "https://asjad.artstation.com/projects/PXRL0L",
       "description": "Open World concept area with tons of mobs raids and quest lines to feature.\nMade in Gamebryo.",
       "shortNote": "Open World concept area with tons of mobs raids and quest lines to feature.",
       "tags": [
@@ -620,7 +600,6 @@ window.PORTFOLIO = {
     "dmo-battle-stadium": {
       "title": "Battle Stadium -- Digimon Masters Online",
       "shortTitle": "Battle Stadium",
-      "artstationUrl": "https://asjad.artstation.com/projects/BX4NP4",
       "description": "Battle Stadium for Digimon Masters Online. The map game design concept is that it will be used as a Dungeon themed area for Boss Battles.",
       "shortNote": "Battle Stadium for Digimon Masters Online. The map game design concept is that it will be used as a Dungeon themed area for Boss Battles.",
       "tags": [
@@ -647,7 +626,6 @@ window.PORTFOLIO = {
     "dmo-dn-hub": {
       "title": "DN Hub for Digimon Masters Online",
       "shortTitle": "DN Hub",
-      "artstationUrl": "https://asjad.artstation.com/projects/xD9XyW",
       "description": "Created this as a Hub area/Map for Digimon Masters Online. The Engine is Gamebryo which is why its of this quality.",
       "shortNote": "Created this as a Hub area/Map for Digimon Masters Online. The Engine is Gamebryo which is why its of this quality.",
       "tags": [
@@ -677,7 +655,6 @@ window.PORTFOLIO = {
     "stylized-action-rpg": {
       "title": "Stylized Action RPG Game.",
       "shortTitle": "Stylized Action RPG",
-      "artstationUrl": "https://asjad.artstation.com/projects/vDyNbA",
       "description": "",
       "shortNote": "UE5 · Stylized · Gameplay",
       "tags": [
@@ -702,7 +679,6 @@ window.PORTFOLIO = {
     "rvt-testing": {
       "title": "Runtime Virtual Texturing (RVT) Testing in Unreal Engine",
       "shortTitle": "RVT Testing",
-      "artstationUrl": "https://asjad.artstation.com/projects/QXNXd4",
       "description": "",
       "shortNote": "UE5 · Runtime Virtual Texturing",
       "tags": [
@@ -726,7 +702,6 @@ window.PORTFOLIO = {
     "pokemon-sky-pillar": {
       "title": "Pokémon Sky Pillar from Pokémon Emerald.",
       "shortTitle": "Pokémon Sky Pillar",
-      "artstationUrl": "https://asjad.artstation.com/projects/el3lEX",
       "description": "Always loved this moment, A deep nostalgic moment of my life which i try to recreate in Unreal engine.",
       "shortNote": "Always loved this moment, A deep nostalgic moment of my life which i try to recreate in Unreal engine.",
       "tags": [
@@ -748,7 +723,6 @@ window.PORTFOLIO = {
     "stylized-pond": {
       "title": "Stylized Pond in Unreal Engine.",
       "shortTitle": "Stylized Pond",
-      "artstationUrl": "https://asjad.artstation.com/projects/rJPJxO",
       "description": "",
       "shortNote": "UE5 · Stylized Water",
       "tags": [
@@ -770,7 +744,6 @@ window.PORTFOLIO = {
     "landscape-heightmap": {
       "title": "Landscape Heightmap From Gaea to Unreal Engine.",
       "shortTitle": "Gaea Heightmap",
-      "artstationUrl": "https://asjad.artstation.com/projects/zP6Pbd",
       "description": "Generated a Heightmap in Gaea and imported it to Unreal engine. Added a bit of grass,Lighting and texturing to the landscape and we have this beautiful scene.",
       "shortNote": "Generated a Heightmap in Gaea and imported it to Unreal engine. Added a bit of grass,Lighting and texturing to the landscape and we have this beautiful scene.",
       "tags": [
@@ -793,7 +766,6 @@ window.PORTFOLIO = {
     "lost-woods": {
       "title": "Stylized_Land The Lost Woods (Unreal Engine 5)",
       "shortTitle": "The Lost Woods",
-      "artstationUrl": "https://asjad.artstation.com/projects/OmnGV8",
       "description": "Just a small Stylized Area project by me Using the Dreamscape Medows Pack from Unreal Engine Marketplace.",
       "shortNote": "Just a small Stylized Area project by me Using the Dreamscape Medows Pack from Unreal Engine Marketplace.",
       "tags": [
@@ -817,7 +789,6 @@ window.PORTFOLIO = {
     "botamon": {
       "title": "Digimon in Unreal Engine 5 Botamon",
       "shortTitle": "Botamon UE5",
-      "artstationUrl": "https://asjad.artstation.com/projects/oJ64Aq",
       "description": "Just a simple Botamon render.",
       "shortNote": "Just a simple Botamon render.",
       "tags": [
@@ -836,7 +807,6 @@ window.PORTFOLIO = {
     "open-to-work": {
       "title": "[Open to Work] Unreal Engine Artist.",
       "shortTitle": "Open to Work Reel",
-      "artstationUrl": "https://asjad.artstation.com/projects/dy44wx",
       "description": "",
       "shortNote": "Unreal Engine · Showcase",
       "tags": [
@@ -855,7 +825,6 @@ window.PORTFOLIO = {
     "cell-shader": {
       "title": "Unreal Engine 5 Cell Shader",
       "shortTitle": "UE5 Cell Shader",
-      "artstationUrl": "",
       "description": "",
       "shortNote": "UE5 · Cell Shader · Shader Complexity",
       "tags": [

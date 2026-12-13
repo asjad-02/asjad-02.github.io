@@ -4,90 +4,91 @@
 
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isTouchLike = () =>
-    window.matchMedia("(hover: none)").matches || window.innerWidth < 820;
+    window.matchMedia("(hover: none)").matches || window.innerWidth < 960;
 
-  // Cursor spotlight (desktop pointer only)
-  const coarse = window.matchMedia("(pointer: coarse)").matches;
-  if (!prefersReduced && !coarse) {
-    document.body.classList.add("has-pointer");
-    window.addEventListener(
-      "pointermove",
-      (e) => {
-        document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
-        document.documentElement.style.setProperty("--my", `${e.clientY}px`);
-      },
-      { passive: true }
-    );
-  }
-
-  // Footer year
   const yearEl = document.getElementById("yearNow");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  // Populate Hero & Profile
+  // Populate Hero Intro & Links (GitHub is in top nav + footer; NO ArtStation)
   document.getElementById("heroName").textContent = data.profile.name;
   document.getElementById("heroHeadline").textContent = data.profile.headline;
-  document.getElementById("heroCurrentRole").textContent = data.profile.currentRole;
+  document.getElementById("heroCurrentRole").textContent =
+    `00 // ${data.profile.currentRole.toUpperCase()}`;
   document.getElementById("heroBio").textContent = data.profile.summary;
 
-  const socialHtml = data.links
+  const linksHtml = data.links
     .map(
       (l) =>
         `<a class="social-chip" href="${l.url}" ${l.external ? 'target="_blank" rel="noopener noreferrer"' : ""}>${l.label}</a>`
     )
     .join("");
-  document.getElementById("heroSocials").innerHTML = socialHtml;
-  document.getElementById("footerLinks").innerHTML = socialHtml;
+  document.getElementById("heroSocials").innerHTML = linksHtml;
 
-  // Hero cycling background video (stacked crossfade)
-  const vidA = document.getElementById("heroVidA");
-  const vidB = document.getElementById("heroVidB");
-  const heroClips = data.heroVideos || [];
+  const ghLink = `<a class="social-chip" href="${data.profile.githubUrl}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>`;
+  document.getElementById("footerLinks").innerHTML = ghLink + linksHtml;
 
-  if (!prefersReduced && heroClips.length > 0 && vidA && vidB) {
-    let heroIdx = 0;
-    let activeEl = vidA;
-    let standbyEl = vidB;
+  // Bulletproof Seamless Looping Hero Background Video
+  const heroVid = document.getElementById("heroBgVideo");
+  if (heroVid && data.heroVideo && !prefersReduced) {
+    heroVid.src = data.heroVideo;
+    heroVid.muted = true;
+    heroVid.loop = true;
+    heroVid.playsInline = true;
 
-    activeEl.src = heroClips[0];
-    activeEl.play().catch(() => {});
+    const ensureHeroPlaying = () => {
+      if (document.hidden || prefersReduced) return;
+      if (heroVid.paused) {
+        heroVid.play().catch(() => {});
+      }
+    };
 
-    if (heroClips.length > 1) {
-      standbyEl.src = heroClips[1];
-      standbyEl.load();
+    heroVid.addEventListener("ended", () => {
+      heroVid.currentTime = 0;
+      heroVid.play().catch(() => {});
+    });
 
-      const advanceHero = () => {
-        heroIdx = (heroIdx + 1) % heroClips.length;
-        standbyEl.currentTime = 0;
-        standbyEl.play().catch(() => {});
-        standbyEl.classList.add("is-active");
-        activeEl.classList.remove("is-active");
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) ensureHeroPlaying();
+    });
 
-        const prev = activeEl;
-        activeEl = standbyEl;
-        standbyEl = prev;
-
-        const nextIdx = (heroIdx + 1) % heroClips.length;
-        setTimeout(() => {
-          standbyEl.pause();
-          standbyEl.src = heroClips[nextIdx];
-          standbyEl.load();
-        }, 1200);
-      };
-
-      vidA.addEventListener("ended", () => {
-        if (activeEl === vidA) advanceHero();
-      });
-      vidB.addEventListener("ended", () => {
-        if (activeEl === vidB) advanceHero();
-      });
-    } else {
-      vidA.loop = true;
-    }
+    heroVid.play().catch(() => {});
+    setInterval(ensureHeroPlaying, 4000);
   }
 
-  // Interactive Bubble Stage
-  const stage = document.getElementById("bubbleStage");
+  // Helper: bulletproof looping on any bubble preview <video>
+  function startLoopVideo(videoEl, src, onReadyEl) {
+    if (prefersReduced || !videoEl || !src) return;
+    videoEl.muted = true;
+    videoEl.loop = true;
+    videoEl.playsInline = true;
+    videoEl.dataset.active = "1";
+    if (videoEl.getAttribute("src") !== src) {
+      videoEl.src = src;
+    }
+    if (!videoEl.dataset.loopWired) {
+      videoEl.addEventListener("ended", () => {
+        if (videoEl.dataset.active === "1") {
+          videoEl.currentTime = 0;
+          videoEl.play().catch(() => {});
+        }
+      });
+      videoEl.dataset.loopWired = "1";
+    }
+    if (onReadyEl) onReadyEl.classList.add("is-playing");
+    videoEl.currentTime = 0;
+    videoEl.play().catch(() => {});
+  }
+
+  function stopLoopVideo(videoEl, hostEl) {
+    if (hostEl) hostEl.classList.remove("is-playing");
+    if (!videoEl) return;
+    videoEl.dataset.active = "0";
+    videoEl.pause();
+    videoEl.currentTime = 0;
+  }
+
+  // Interactive Top Bubble Stage
+  const stage = document.getElementById("explore");
   const mainLayer = document.getElementById("mainBubblesLayer");
   const childLayer = document.getElementById("childBubblesLayer");
   const branchSvg = document.getElementById("branchLines");
@@ -105,10 +106,9 @@
   let hoverIntentTimer = null;
   let collapseTimer = null;
 
-  // Render 4 main bubbles
-  const floatDelays = ["0s", "-1.5s", "-3s", "-4.5s"];
+  const floatDelays = ["0s", "-1.4s", "-2.8s", "-4.2s"];
+
   data.categories.forEach((cat, idx) => {
-    const firstProj = data.projects[cat.projectIds[0]];
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "main-bubble";
@@ -116,28 +116,42 @@
     btn.style.setProperty("--float-delay", floatDelays[idx % floatDelays.length]);
     btn.setAttribute("aria-label", `${cat.title}, ${cat.projectIds.length} projects`);
     btn.innerHTML = `
-      <img class="main-bubble-bg" src="${firstProj ? firstProj.poster : ""}" alt="" loading="lazy" decoding="async">
+      <img class="main-bubble-bg" src="${cat.poster}" alt="" loading="lazy" decoding="async">
+      <video class="main-bubble-vid" muted playsinline loop preload="none"></video>
+      <span class="main-bubble-scrim" aria-hidden="true"></span>
       <span class="main-bubble-content">
+        <span class="main-bubble-idx">${cat.index}</span>
         <span class="main-bubble-title">${cat.title}</span>
-        <span class="main-bubble-count">${cat.projectIds.length} projects</span>
+        <span class="main-bubble-count">${cat.projectIds.length}</span>
       </span>
     `;
+
+    const mainVid = btn.querySelector(".main-bubble-vid");
 
     btn.addEventListener("pointerenter", () => {
       if (isTouchLike()) return;
       clearTimeout(collapseTimer);
       clearTimeout(hoverIntentTimer);
+
+      // Play representative video right on the hovered main bubble
+      if (stage.dataset.state === "idle") {
+        startLoopVideo(mainVid, cat.previewVideo, btn);
+      }
+
       hoverIntentTimer = setTimeout(() => {
+        stopLoopVideo(mainVid, btn);
         expandCategory(cat.id);
-      }, 120);
+      }, 160);
     });
 
     btn.addEventListener("pointerleave", () => {
       clearTimeout(hoverIntentTimer);
+      stopLoopVideo(mainVid, btn);
     });
 
     btn.addEventListener("click", () => {
       clearTimeout(hoverIntentTimer);
+      stopLoopVideo(mainVid, btn);
       expandCategory(cat.id);
     });
 
@@ -147,16 +161,19 @@
   function setCenterDefault(cat) {
     selectedChildId = null;
     centerHub.classList.remove("is-previewing");
-    centerVid.pause();
-    centerVid.hidden = true;
-    centerVid.removeAttribute("src");
-    const firstProj = data.projects[cat.projectIds[0]];
-    if (firstProj) {
-      centerImg.src = firstProj.poster;
-      centerImg.alt = cat.title;
-      centerImg.hidden = false;
+    centerImg.src = cat.poster;
+    centerImg.alt = cat.title;
+    centerImg.hidden = false;
+
+    if (!prefersReduced && cat.previewVideo) {
+      centerVid.hidden = false;
+      startLoopVideo(centerVid, cat.previewVideo, null);
+    } else {
+      stopLoopVideo(centerVid, null);
+      centerVid.hidden = true;
     }
-    centerKicker.textContent = `${cat.projectIds.length} Projects`;
+
+    centerKicker.textContent = `${cat.index} // ${cat.projectIds.length} PROJECTS`;
     centerTitle.textContent = cat.title;
     centerTagline.textContent = cat.tagline;
     centerOpenBtn.hidden = true;
@@ -164,7 +181,7 @@
 
   function previewProjectInCenter(proj) {
     centerHub.classList.add("is-previewing");
-    centerKicker.textContent = (proj.tags && proj.tags[0]) || "Project Preview";
+    centerKicker.textContent = (proj.tags && proj.tags[0]) || "Project";
     centerTitle.textContent = proj.title;
     centerTagline.textContent = proj.shortNote || (proj.tags ? proj.tags.join(" · ") : "");
     centerImg.src = proj.poster;
@@ -172,21 +189,15 @@
     centerImg.hidden = false;
 
     if (!prefersReduced && proj.preview) {
-      if (centerVid.getAttribute("src") !== proj.preview) {
-        centerVid.src = proj.preview;
-      }
       centerVid.hidden = false;
-      centerVid.currentTime = 0;
-      centerVid.play().catch(() => {});
+      startLoopVideo(centerVid, proj.preview, null);
     }
   }
 
   function layoutRadialChildren(count) {
     const rect = stage.getBoundingClientRect();
-    const w = rect.width || 1100;
-    const h = rect.height || 720;
-    const cx = w / 2;
-    const cy = h * 0.46;
+    const w = rect.width || 1280;
+    const h = rect.height || 800;
 
     const childNodes = Array.from(childLayer.querySelectorAll(".child-bubble"));
     const lines = Array.from(branchSvg.querySelectorAll(".branch-line"));
@@ -198,22 +209,38 @@
         node.style.removeProperty("--y");
         node.style.removeProperty("--size");
       });
+      centerHub.style.removeProperty("top");
       return;
     }
 
+    const headerH = 58;
+    const dockRect = mainLayer.getBoundingClientRect();
+    const dockTop = dockRect.height > 0 && dockRect.top > rect.top + headerH
+      ? dockRect.top - rect.top
+      : h - 68;
+    const usableH = dockTop - headerH;
+    const cx = w / 2;
+    const cy = headerH + usableH * 0.49;
+    centerHub.style.top = `${cy.toFixed(1)}px`;
+
     const innerCount = Math.min(7, count);
     const outerCount = Math.max(0, count - innerCount);
-    const bubbleSize = count > 10 ? 92 : 102;
-    const hubRadius = (centerHub.offsetWidth || 216) / 2;
-    const minClearR = hubRadius + bubbleSize / 2 + 22;
+    const bubbleSize = usableH < 640 ? (count > 10 ? 78 : 86) : (count > 10 ? 84 : 94);
+    const halfB = bubbleSize / 2;
+    const hubRadius = (centerHub.offsetWidth || 188) / 2;
+    const minClearR = hubRadius + halfB + 16;
 
-    const maxRx = Math.max(minClearR + 60, w / 2 - bubbleSize / 2 - 24);
-    const maxRy = Math.max(minClearR + 10, Math.min(cy - bubbleSize / 2 - 20, h - cy - bubbleSize / 2 - 78));
+    const maxRx = Math.max(minClearR + 60, w / 2 - halfB - 28);
+    const maxRy = Math.max(minClearR + 10, Math.min(cy - headerH - halfB - 12, dockTop - cy - halfB - 14));
 
-    const r1x = outerCount > 0 ? Math.max(minClearR + 28, Math.min(maxRx * 0.62, 265)) : Math.max(minClearR + 36, Math.min(maxRx * 0.78, 295));
-    const r1y = outerCount > 0 ? Math.max(minClearR, Math.min(maxRy * 0.64, 195)) : Math.max(minClearR + 10, Math.min(maxRy * 0.86, 235));
+    const r1y = outerCount > 0
+      ? Math.max(minClearR, Math.min(maxRy - bubbleSize - 6, maxRy * 0.62))
+      : Math.max(minClearR + 8, Math.min(maxRy * 0.85, 220));
+    const r1x = outerCount > 0
+      ? Math.max(minClearR + 30, Math.min(maxRx * 0.6, 265))
+      : Math.max(minClearR + 36, Math.min(maxRx * 0.78, 290));
     const r2x = Math.max(r1x + bubbleSize + 24, Math.min(maxRx * 0.96, 445));
-    const r2y = Math.min(maxRy, Math.max(r1y + bubbleSize + 14, maxRy * 0.96));
+    const r2y = maxRy;
 
     childNodes.forEach((node, i) => {
       const inOuter = i >= innerCount;
@@ -259,14 +286,15 @@
     activeCatId = catId;
     stage.dataset.state = "expanded";
     centerHub.hidden = false;
+    collapseBtn.hidden = false;
     setCenterDefault(cat);
 
-    // Highlight active docked main bubble
     Array.from(mainLayer.querySelectorAll(".main-bubble")).forEach((b) => {
+      const vid = b.querySelector(".main-bubble-vid");
+      stopLoopVideo(vid, b);
       b.classList.toggle("is-active", b.dataset.catId === catId);
     });
 
-    // Rebuild children & SVG branches
     childLayer.innerHTML = "";
     branchSvg.innerHTML = "";
 
@@ -283,7 +311,7 @@
       child.className = "child-bubble";
       child.setAttribute("role", "listitem");
       child.setAttribute("aria-label", `Open project: ${proj.title}`);
-      child.style.setProperty("--delay", `${i * 40}ms`);
+      child.style.setProperty("--delay", `${i * 36}ms`);
       child.innerHTML = `
         <img src="${proj.poster}" alt="" loading="lazy" decoding="async">
         <video muted playsinline loop preload="none"></video>
@@ -296,23 +324,12 @@
       const startChildPreview = () => {
         line.classList.add("is-highlighted");
         previewProjectInCenter(proj);
-        if (!prefersReduced && proj.preview && childVid) {
-          if (!childVid.getAttribute("src")) {
-            childVid.src = proj.preview;
-          }
-          child.classList.add("is-playing");
-          childVid.currentTime = 0;
-          childVid.play().catch(() => {});
-        }
+        startLoopVideo(childVid, proj.preview, child);
       };
 
       const stopChildPreview = () => {
         line.classList.remove("is-highlighted");
-        child.classList.remove("is-playing");
-        if (childVid) {
-          childVid.pause();
-          childVid.currentTime = 0;
-        }
+        stopLoopVideo(childVid, child);
         setCenterDefault(cat);
       };
 
@@ -340,9 +357,8 @@
         if (isTouchLike()) {
           if (selectedChildId !== pid) {
             Array.from(childLayer.querySelectorAll(".child-bubble")).forEach((n) => {
-              n.classList.remove("is-selected", "is-playing");
-              const v = n.querySelector("video");
-              if (v) v.pause();
+              n.classList.remove("is-selected");
+              stopLoopVideo(n.querySelector("video"), n);
             });
             selectedChildId = pid;
             child.classList.add("is-selected");
@@ -372,8 +388,8 @@
     selectedChildId = null;
     stage.dataset.state = "idle";
     centerHub.hidden = true;
-    centerVid.pause();
-    centerVid.removeAttribute("src");
+    collapseBtn.hidden = true;
+    stopLoopVideo(centerVid, null);
     childLayer.innerHTML = "";
     branchSvg.innerHTML = "";
     Array.from(mainLayer.querySelectorAll(".main-bubble")).forEach((b) => {
@@ -386,7 +402,7 @@
   stage.addEventListener("pointerleave", () => {
     if (isTouchLike() || !activeCatId) return;
     clearTimeout(collapseTimer);
-    collapseTimer = setTimeout(collapseStage, 550);
+    collapseTimer = setTimeout(collapseStage, 650);
   });
 
   stage.addEventListener("pointerenter", () => {
@@ -408,8 +424,7 @@
   }
 
   // Render Resume Sections
-  const expEl = document.getElementById("experienceList");
-  expEl.innerHTML = data.experience
+  document.getElementById("experienceList").innerHTML = data.experience
     .map(
       (job) => `
       <article class="timeline-card">
@@ -430,8 +445,7 @@
     )
     .join("");
 
-  const prodEl = document.getElementById("productionsList");
-  prodEl.innerHTML = data.productions
+  document.getElementById("productionsList").innerHTML = data.productions
     .map(
       (p) => `
       <article class="info-card">
