@@ -993,16 +993,15 @@
         y: Math.max(200, vh - 96),
       };
     }
-    // side === "right" (centered cleanly between card right edge and scroll arrow rail)
+    // side === "right" (anchored cleanly beside #scrollArrowRail on all screen sizes)
     const containerW = cw >= 1080 ? Math.min(860, cw - 368) : Math.min(1220, cw - 88);
     const gutterW = Math.max(88, (cw - containerW) * 0.5);
     const containerRight = cw - gutterW;
     const railLeft = cw - 56;
-    const midRight = (containerRight + railLeft) * 0.5;
-    const clampedRight = Math.max(containerRight + 68, Math.min(midRight, railLeft - 72));
+    const rightNearArrow = Math.max(containerRight + 68, railLeft - 74);
     return {
-      x: Math.min(railLeft - 70, clampedRight),
-      y: Math.max(150, Math.min(vh - 110, 120 + (vh - 240) * ratio)),
+      x: Math.min(railLeft - 70, rightNearArrow),
+      y: Math.max(126, Math.min(vh - 96, 82 + (vh - 116) * ratio)),
     };
   }
 

@@ -284,8 +284,8 @@ a {
 }
 
 .chibi-companion[data-stage="aerovdramon"] {
-  --digi-w: 92px;
-  --digi-h: 92px;
+  --digi-w: 94px;
+  --digi-h: 88px;
 }
 
 .chibi-companion[data-stage="ulforce"] {
@@ -1984,7 +1984,7 @@ a {
 
   .chibi-companion[data-stage="aerovdramon"] {
     --digi-w: 68px;
-    --digi-h: 68px;
+    --digi-h: 64px;
   }
 
   .chibi-companion[data-stage="ulforce"] {
