@@ -1,6 +1,6 @@
 # Asjad Saqib — Unreal Engine Level Design & Lighting Portfolio
 
-Interactive static portfolio website hosted on GitHub Pages at [https://boosted02.github.io](https://boosted02.github.io).
+Interactive static portfolio website hosted on GitHub Pages at [https://asjad-02.github.io](https://asjad-02.github.io).
 
 ## Features
 - Ambient hero showcase cycling through Unreal Engine lighting & environment reels.

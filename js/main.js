@@ -263,6 +263,9 @@
   const floatDelays = ["0s", "-1.4s", "-2.8s", "-4.2s"];
 
   function setCaptionCategory(cat) {
+    if (typeof pointChibiAt === "function") {
+      pointChibiAt(`${cat.title} — ${cat.projectIds.length} pieces!`, true);
+    }
     if (isTouchLike()) return;
     anchoredKicker.textContent = `${cat.index} // ${cat.projectIds.length} PROJECTS`;
     anchoredTitle.textContent = cat.title;
@@ -271,6 +274,9 @@
   }
 
   function setCaptionProject(proj) {
+    if (typeof pointChibiAt === "function") {
+      pointChibiAt(`Viewing ${proj.shortTitle || proj.title}!`, true);
+    }
     if (isTouchLike()) return;
     anchoredKicker.textContent = (proj.tags && proj.tags.join(" · ")) || "Project";
     anchoredTitle.textContent = proj.title;
@@ -644,6 +650,10 @@
       if (titleEl) titleEl.textContent = prevCat.title;
     }
 
+    if (typeof pointChibiAt === "function") {
+      pointChibiAt("", false);
+    }
+
     activeCatId = null;
     activeBtn = null;
     selectedChildId = null;
@@ -758,12 +768,150 @@
     .map((skill) => `<li class="tag-pill">${skill}</li>`)
     .join("");
 
-  // Scroll-Driven Theme Switcher + Animated Scroll Arrow
+  // Scroll-Driven Chibimon Companion + Digimon Digital Effects + Scroll Arrow
   const themedSections = Array.from(document.querySelectorAll("[data-theme-section]"));
   const scrollRail = document.getElementById("scrollArrowRail");
   const scrollRailArrowBtn = document.getElementById("scrollRailArrowBtn");
   const scrollNextBtn = document.getElementById("scrollNextBtn");
   const scrollNextLabel = document.getElementById("scrollNextLabel");
+
+  const chibiComp = document.getElementById("chibiCompanion");
+  const chibiImg = document.getElementById("chibiSpriteImg");
+  const chibiBtn = document.getElementById("chibiSpriteBtn");
+  const chibiCallout = document.getElementById("chibiCallout");
+  const chibiSpeech = document.getElementById("chibiSpeechText");
+  const chibiParticles = document.getElementById("chibiParticles");
+
+  const CHIBI_FRAMES = {
+    idle1: "assets/img/chibimon/chibi-idle-1.png",
+    idle2: "assets/img/chibimon/chibi-idle-2.png",
+    walk1: "assets/img/chibimon/chibi-walk-1.png",
+    walk2: "assets/img/chibimon/chibi-walk-2.png",
+    point: "assets/img/chibimon/chibi-point.png",
+  };
+
+  Object.values(CHIBI_FRAMES).forEach((src) => {
+    const pre = new Image();
+    pre.src = src;
+  });
+
+  const CHIBI_SECTION_MSG = {
+    hero: isTouchLike() ? "Tap a bubble to explore!" : "Hover a bubble to explore!",
+    experience: "5+ yrs in Unreal Engine!",
+    productions: "Omerta, Mortalis & Pikamoon!",
+    education: "M.Sc. @ Tallinn University!",
+    expertise: "UE5, Lumen, PCG & Shaders!",
+    contact: "Let's build worlds together!",
+  };
+
+  let chibiMode = "idle"; // idle | walk | point
+  let chibiFrameFlip = false;
+  let chibiSectionKey = "hero";
+  let chibiOverrideMsg = "";
+  let chibiScrollStopTimer = null;
+  let lastParticleAt = 0;
+
+  function setChibiSprite(src) {
+    if (chibiImg && chibiImg.getAttribute("src") !== src) {
+      chibiImg.src = src;
+    }
+  }
+
+  function setChibiMessage(msg, withGlitch = true) {
+    if (!chibiSpeech || !msg) return;
+    if (chibiSpeech.textContent !== msg) {
+      chibiSpeech.textContent = msg;
+      if (withGlitch && chibiCallout && !prefersReduced) {
+        chibiCallout.classList.remove("is-glitch");
+        void chibiCallout.offsetWidth;
+        chibiCallout.classList.add("is-glitch");
+      }
+    }
+  }
+
+  function spawnDigiParticles(count = 1, burst = false) {
+    if (prefersReduced || !chibiParticles) return;
+    const now = performance.now();
+    if (!burst && now - lastParticleAt < 140) return;
+    lastParticleAt = now;
+
+    if (burst) {
+      const ring = document.createElement("span");
+      ring.className = "digi-ring";
+      chibiParticles.appendChild(ring);
+      setTimeout(() => ring.remove(), 580);
+    }
+
+    while (chibiParticles.children.length > 16) {
+      chibiParticles.firstElementChild.remove();
+    }
+
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement("span");
+      const isCube = Math.random() < 0.55;
+      const isGold = Math.random() < 0.35;
+      p.className = "digi-particle" + (isCube ? " is-cube" : "") + (isGold ? " is-gold" : "");
+      if (!isCube) {
+        p.textContent = Math.random() < 0.5 ? "0" : "1";
+      }
+      const angle = burst ? (i / count) * Math.PI * 2 + Math.random() * 0.4 : -Math.PI * 0.5 + (Math.random() - 0.5) * 1.6;
+      const dist = burst ? 36 + Math.random() * 24 : 20 + Math.random() * 18;
+      p.style.setProperty("--dx", `${(Math.cos(angle) * dist).toFixed(1)}px`);
+      p.style.setProperty("--dy", `${(Math.sin(angle) * dist - (burst ? 4 : 14)).toFixed(1)}px`);
+      chibiParticles.appendChild(p);
+      setTimeout(() => p.remove(), 880);
+    }
+  }
+
+  function setChibiState(mode) {
+    chibiMode = mode;
+    if (chibiComp) chibiComp.dataset.mode = mode;
+    if (mode === "point") {
+      setChibiSprite(CHIBI_FRAMES.point);
+    } else if (mode === "walk") {
+      chibiFrameFlip = !chibiFrameFlip;
+      setChibiSprite(chibiFrameFlip ? CHIBI_FRAMES.walk1 : CHIBI_FRAMES.walk2);
+    } else {
+      setChibiSprite(chibiFrameFlip ? CHIBI_FRAMES.idle2 : CHIBI_FRAMES.idle1);
+    }
+  }
+
+  function pointChibiAt(msg, emitBurst = false) {
+    chibiOverrideMsg = msg || "";
+    setChibiMessage(chibiOverrideMsg || CHIBI_SECTION_MSG[chibiSectionKey], true);
+    if (chibiOverrideMsg) {
+      setChibiState("point");
+      if (emitBurst) spawnDigiParticles(3, false);
+    } else if (chibiSectionKey === "hero") {
+      setChibiState("idle");
+    }
+  }
+
+  if (!prefersReduced) {
+    setInterval(() => {
+      if (document.hidden) return;
+      if (chibiMode === "walk") {
+        chibiFrameFlip = !chibiFrameFlip;
+        setChibiSprite(chibiFrameFlip ? CHIBI_FRAMES.walk1 : CHIBI_FRAMES.walk2);
+      } else if (chibiMode === "idle") {
+        chibiFrameFlip = !chibiFrameFlip;
+        setChibiSprite(chibiFrameFlip ? CHIBI_FRAMES.idle2 : CHIBI_FRAMES.idle1);
+      }
+    }, 620);
+  }
+
+  if (chibiBtn) {
+    chibiBtn.addEventListener("click", () => {
+      if (chibiComp && !prefersReduced) {
+        chibiComp.dataset.mode = "burst";
+        setTimeout(() => {
+          if (chibiComp.dataset.mode === "burst") chibiComp.dataset.mode = chibiMode;
+        }, 480);
+      }
+      setChibiState("point");
+      spawnDigiParticles(8, true);
+    });
+  }
 
   const SECTION_LABELS = {
     hero: "Portfolio",
@@ -777,14 +925,18 @@
   let scrollRafPending = false;
   let nextTargetSection = themedSections[1] || null;
 
-  function updateScrollThemeAndArrow() {
+  function updateScrollThemeAndArrow(isFromScroll = false) {
     scrollRafPending = false;
     const vh = window.innerHeight || 800;
     const docH = Math.max(1, document.documentElement.scrollHeight - vh);
-    const pct = Math.max(0, Math.min(100, (window.scrollY / docH) * 100));
+    const ratio = Math.max(0, Math.min(1, window.scrollY / docH));
+    const pct = ratio * 100;
 
     if (scrollRail) {
       scrollRail.style.setProperty("--scroll-pct", `${pct.toFixed(1)}%`);
+    }
+    if (chibiComp) {
+      chibiComp.style.setProperty("--scroll-ratio", ratio.toFixed(4));
     }
 
     // Determine active section closest to 45% viewport line
@@ -811,6 +963,33 @@
       activeIdx = themedSections.length - 1;
     }
 
+    const activeSec = themedSections[activeIdx];
+    const secKey = activeSec ? activeSec.dataset.themeSection : "hero";
+    const sectionChanged = secKey !== chibiSectionKey;
+    chibiSectionKey = secKey;
+
+    if (isFromScroll) {
+      chibiOverrideMsg = "";
+      if (!prefersReduced) {
+        setChibiState("walk");
+        spawnDigiParticles(1, false);
+      }
+      setChibiMessage(CHIBI_SECTION_MSG[secKey], sectionChanged);
+      clearTimeout(chibiScrollStopTimer);
+      chibiScrollStopTimer = setTimeout(() => {
+        if (chibiOverrideMsg) {
+          setChibiState("point");
+        } else if (chibiSectionKey === "hero" && window.scrollY < 40) {
+          setChibiState("idle");
+        } else {
+          setChibiState("point");
+          spawnDigiParticles(4, false);
+        }
+      }, 240);
+    } else if (!chibiOverrideMsg) {
+      setChibiMessage(CHIBI_SECTION_MSG[secKey], false);
+    }
+
     // Next-section arrow button + right rail arrow
     const isEnd = atBottom || activeIdx >= themedSections.length - 1;
     if (scrollRailArrowBtn) {
@@ -835,13 +1014,13 @@
   function requestScrollUpdate() {
     if (!scrollRafPending) {
       scrollRafPending = true;
-      requestAnimationFrame(updateScrollThemeAndArrow);
+      requestAnimationFrame(() => updateScrollThemeAndArrow(true));
     }
   }
 
   window.addEventListener("scroll", requestScrollUpdate, { passive: true });
-  window.addEventListener("resize", requestScrollUpdate, { passive: true });
-  updateScrollThemeAndArrow();
+  window.addEventListener("resize", () => updateScrollThemeAndArrow(false), { passive: true });
+  updateScrollThemeAndArrow(false);
 
   function scrollToNextTarget() {
     if (nextTargetSection) {
