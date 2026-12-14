@@ -1374,4 +1374,301 @@
   } else {
     document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-in"));
   }
+
+  // Original Scroll-Color-Shifting Unreal Ambient Canvas Backdrop (Below Hero)
+  function initAmbientSectionBackdrops() {
+    if (prefersReduced) return;
+    const AMBIENT_PALETTES = {
+      experience: { primary: [229, 159, 75], secondary: [96, 175, 235] },
+      productions: { primary: [56, 217, 255], secondary: [88, 150, 255] },
+      education: { primary: [224, 38, 86], secondary: [244, 238, 244] },
+      expertise: { primary: [232, 238, 248], secondary: [148, 166, 192] },
+      contact: { primary: [229, 159, 75], secondary: [138, 214, 242] },
+    };
+
+    const targets = themedSections.filter(
+      (sec) => sec.dataset.themeSection && sec.dataset.themeSection !== "hero"
+    );
+    if (!targets.length) return;
+
+    const scenes = targets.map((sec) => {
+      const canvas = document.createElement("canvas");
+      canvas.className = "section-ambient-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      sec.prepend(canvas);
+      return {
+        sec,
+        key: sec.dataset.themeSection,
+        canvas,
+        ctx: canvas.getContext("2d"),
+        w: 0,
+        h: 0,
+        dpr: 1,
+        visible: false,
+        nodes: [],
+        motes: [],
+      };
+    });
+
+    function seedEntities(scene) {
+      const area = scene.w * scene.h;
+      const isNarrow = scene.w < 768;
+      const nodeCap = isNarrow ? 18 : 34;
+      const moteCap = isNarrow ? 24 : 44;
+      const nodeCount = Math.max(12, Math.min(nodeCap, Math.round(area / 42000)));
+      const moteCount = Math.max(16, Math.min(moteCap, Math.round(area / 28000)));
+
+      scene.nodes = Array.from({ length: nodeCount }, (_, i) => ({
+        x: Math.random() * scene.w,
+        y: Math.random() * scene.h,
+        vx: (Math.random() - 0.5) * 0.24,
+        vy: (Math.random() - 0.5) * 0.18 - 0.04,
+        r: 1.2 + Math.random() * 1.2,
+        phase: Math.random() * Math.PI * 2,
+        alt: i % 2 === 1,
+      }));
+
+      scene.motes = Array.from({ length: moteCount }, (_, i) => ({
+        x: Math.random() * scene.w,
+        y: Math.random() * scene.h,
+        r: 1.0 + Math.random() * 1.4,
+        vy: -(0.12 + Math.random() * 0.28),
+        swayAmp: 0.1 + Math.random() * 0.18,
+        swayFreq: 0.014 + Math.random() * 0.015,
+        phase: Math.random() * Math.PI * 2,
+        alt: i % 3 === 0,
+      }));
+    }
+
+    function sizeScene(scene, force = false) {
+      const nw = Math.max(1, scene.sec.clientWidth);
+      const nh = Math.max(1, scene.sec.clientHeight);
+      if (!force && Math.abs(nw - scene.w) <= 16 && Math.abs(nh - scene.h) <= 16) {
+        return;
+      }
+      scene.w = nw;
+      scene.h = nh;
+      scene.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      scene.canvas.width = Math.round(nw * scene.dpr);
+      scene.canvas.height = Math.round(nh * scene.dpr);
+      seedEntities(scene);
+    }
+
+    scenes.forEach((s) => sizeScene(s, true));
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver((entries) => {
+        entries.forEach((entry) => {
+          const match = scenes.find((s) => s.sec === entry.target);
+          if (match) sizeScene(match, false);
+        });
+      });
+      scenes.forEach((s) => ro.observe(s.sec));
+    }
+
+    let rafId = 0;
+    let tick = 0;
+    const livePrimary = [...AMBIENT_PALETTES.experience.primary];
+    const liveSecondary = [...AMBIENT_PALETTES.experience.secondary];
+
+    function lerpRgb(out, target, t) {
+      out[0] += (target[0] - out[0]) * t;
+      out[1] += (target[1] - out[1]) * t;
+      out[2] += (target[2] - out[2]) * t;
+    }
+
+    function computeScrollPalette() {
+      const viewMid = window.scrollY + (window.innerHeight || 800) * 0.5;
+      const centers = scenes.map((s) => {
+        const rect = s.sec.getBoundingClientRect();
+        return {
+          y: rect.top + window.scrollY + rect.height * 0.5,
+          pal: AMBIENT_PALETTES[s.key] || AMBIENT_PALETTES.experience,
+        };
+      });
+      if (viewMid <= centers[0].y) {
+        return centers[0].pal;
+      }
+      const lastIdx = centers.length - 1;
+      if (viewMid >= centers[lastIdx].y) {
+        return centers[lastIdx].pal;
+      }
+      for (let i = 0; i < lastIdx; i++) {
+        const a = centers[i];
+        const b = centers[i + 1];
+        if (viewMid >= a.y && viewMid <= b.y) {
+          const span = Math.max(1, b.y - a.y);
+          const mix = Math.max(0, Math.min(1, (viewMid - a.y) / span));
+          return {
+            primary: [
+              a.pal.primary[0] + (b.pal.primary[0] - a.pal.primary[0]) * mix,
+              a.pal.primary[1] + (b.pal.primary[1] - a.pal.primary[1]) * mix,
+              a.pal.primary[2] + (b.pal.primary[2] - a.pal.primary[2]) * mix,
+            ],
+            secondary: [
+              a.pal.secondary[0] + (b.pal.secondary[0] - a.pal.secondary[0]) * mix,
+              a.pal.secondary[1] + (b.pal.secondary[1] - a.pal.secondary[1]) * mix,
+              a.pal.secondary[2] + (b.pal.secondary[2] - a.pal.secondary[2]) * mix,
+            ],
+          };
+        }
+      }
+      return centers[0].pal;
+    }
+
+    function drawScene(scene, pRgb, sRgb) {
+      const ctx = scene.ctx;
+      if (!ctx || !scene.w || !scene.h) return;
+      const w = scene.w;
+      const h = scene.h;
+      const isNarrow = w < 768;
+      const linkDist = isNarrow ? 110 : 150;
+      const linkDistSq = linkDist * linkDist;
+
+      ctx.setTransform(scene.dpr, 0, 0, scene.dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Soft diagonal Lumen volumetric light shafts
+      const drift1 = Math.sin(tick * 0.008) * w * 0.12;
+      const beam1X = w * 0.28 + drift1;
+      const g1 = ctx.createLinearGradient(beam1X - 110, 0, beam1X + 190, h);
+      g1.addColorStop(0, `rgba(${pRgb}, 0)`);
+      g1.addColorStop(0.35, `rgba(${pRgb}, 0.085)`);
+      g1.addColorStop(0.65, `rgba(${sRgb}, 0.045)`);
+      g1.addColorStop(1, `rgba(${pRgb}, 0)`);
+      ctx.fillStyle = g1;
+      ctx.beginPath();
+      ctx.moveTo(beam1X - 150, 0);
+      ctx.lineTo(beam1X + 80, 0);
+      ctx.lineTo(beam1X + 280, h);
+      ctx.lineTo(beam1X + 20, h);
+      ctx.closePath();
+      ctx.fill();
+
+      const drift2 = Math.cos(tick * 0.0065) * w * 0.1;
+      const beam2X = w * 0.74 + drift2;
+      const g2 = ctx.createLinearGradient(beam2X - 90, 0, beam2X + 140, h);
+      g2.addColorStop(0, `rgba(${sRgb}, 0)`);
+      g2.addColorStop(0.45, `rgba(${sRgb}, 0.065)`);
+      g2.addColorStop(1, `rgba(${pRgb}, 0)`);
+      ctx.fillStyle = g2;
+      ctx.beginPath();
+      ctx.moveTo(beam2X - 95, 0);
+      ctx.lineTo(beam2X + 75, 0);
+      ctx.lineTo(beam2X + 220, h);
+      ctx.lineTo(beam2X + 35, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Spatial viewport vertex mesh & filaments
+      const nodes = scene.nodes;
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < -12) n.x = w + 12;
+        else if (n.x > w + 12) n.x = -12;
+        if (n.y < -12) n.y = h + 12;
+        else if (n.y > h + 12) n.y = -12;
+      }
+
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < linkDistSq) {
+            const alpha = (1 - Math.sqrt(d2) / linkDist) * 0.16;
+            ctx.strokeStyle = `rgba(${a.alt ? sRgb : pRgb}, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const pulse = 0.22 + 0.18 * Math.sin(tick * 0.03 + n.phase);
+        ctx.fillStyle = `rgba(${n.alt ? sRgb : pRgb}, ${pulse.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Atmospheric dust motes
+      const motes = scene.motes;
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        m.x += Math.sin(tick * m.swayFreq + m.phase) * m.swayAmp;
+        m.y += m.vy;
+        if (m.y < -8) {
+          m.y = h + 8;
+          m.x = Math.random() * w;
+        }
+        if (m.x < -8) m.x = w + 8;
+        else if (m.x > w + 8) m.x = -8;
+        const alpha = 0.14 + 0.2 * (0.5 + 0.5 * Math.sin(tick * 0.035 + m.phase));
+        ctx.fillStyle = `rgba(${m.alt ? sRgb : pRgb}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function frame() {
+      rafId = 0;
+      if (document.hidden || !scenes.some((s) => s.visible)) return;
+      tick++;
+
+      const targetPal = computeScrollPalette();
+      lerpRgb(livePrimary, targetPal.primary, 0.08);
+      lerpRgb(liveSecondary, targetPal.secondary, 0.08);
+
+      const pRgb = `${Math.round(livePrimary[0])}, ${Math.round(livePrimary[1])}, ${Math.round(livePrimary[2])}`;
+      const sRgb = `${Math.round(liveSecondary[0])}, ${Math.round(liveSecondary[1])}, ${Math.round(liveSecondary[2])}`;
+
+      for (let i = 0; i < scenes.length; i++) {
+        if (scenes[i].visible) {
+          drawScene(scenes[i], pRgb, sRgb);
+        }
+      }
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function ensureLoop() {
+      if (!rafId && !document.hidden && scenes.some((s) => s.visible)) {
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+
+    if ("IntersectionObserver" in window) {
+      const visIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            const match = scenes.find((s) => s.sec === en.target);
+            if (match) match.visible = en.isIntersecting;
+          });
+          ensureLoop();
+        },
+        { threshold: 0.02 }
+      );
+      scenes.forEach((s) => visIo.observe(s.sec));
+    } else {
+      scenes.forEach((s) => {
+        s.visible = true;
+      });
+      ensureLoop();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) ensureLoop();
+    });
+  }
+
+  initAmbientSectionBackdrops();
 })();

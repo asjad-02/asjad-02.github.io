@@ -1292,10 +1292,28 @@ a {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.98);
 }
 
-/* BELOW THE FOLD CONTENT: Seamless Full-Bleed Scroll Background Gradients */
+/* BELOW THE FOLD CONTENT: Seamless Full-Bleed Scroll Background Gradients + Ambient Canvas */
 .content-section {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   padding: 5.5rem 0;
+}
+
+.section-ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.content-section > .container,
+.site-footer > .container {
+  position: relative;
+  z-index: 2;
 }
 
 .section-experience {
@@ -1487,6 +1505,8 @@ a {
 
 /* Footer */
 .site-footer {
+  position: relative;
+  overflow: hidden;
   padding: 3rem 0 5.5rem;
   background: var(--surface);
   border-top: 1px solid var(--hairline);
@@ -2066,6 +2086,10 @@ a {
 
   .hero-poster-fallback {
     display: block !important;
+  }
+
+  .section-ambient-canvas {
+    display: none !important;
   }
 
   .main-bubble,
