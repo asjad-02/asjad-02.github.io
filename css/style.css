@@ -1831,7 +1831,7 @@ a {
 
   .hero-stage {
     min-height: auto;
-    padding: 96px 0 3.2rem;
+    padding: 96px 0 6.2rem;
     flex-direction: column;
     align-items: stretch;
     gap: 1.35rem;
@@ -1850,10 +1850,6 @@ a {
     font-size: clamp(1rem, 4.2vw, 1.25rem);
   }
 
-  .branch-lines {
-    display: none;
-  }
-
   .hero-stage-grid {
     grid-template-columns: 1fr;
     padding: 0;
@@ -1861,7 +1857,9 @@ a {
   }
 
   .hero-stage[data-state="expanded"] .hero-intro {
-    display: none;
+    opacity: 0.12;
+    filter: blur(1px);
+    pointer-events: none;
   }
 
   .main-bubbles-layer {
@@ -1879,23 +1877,39 @@ a {
     font-size: 0.98rem;
   }
 
+  .hero-stage[data-state="expanded"] .bubble-dock-slot {
+    min-height: 440px;
+  }
+
   .hero-stage[data-state="expanded"] .main-bubbles-layer {
+    position: relative;
     display: flex;
+    align-items: center;
     justify-content: center;
+    min-height: 360px;
   }
 
   .hero-stage[data-state="expanded"] .main-bubble:not(.is-active) {
-    display: none;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transform: scale(0.84);
   }
 
   .hero-stage[data-state="expanded"] .main-bubble.is-active {
-    width: 164px;
-    height: 164px;
+    width: 112px;
+    height: 112px;
+    padding: 0.5rem;
+    z-index: 12;
+  }
+
+  .hero-stage[data-state="expanded"] .main-bubble.is-active .main-bubble-title {
+    font-size: 0.88rem;
   }
 
   .mobile-preview-bar {
     position: relative;
-    z-index: 9;
+    z-index: 16;
     width: min(1220px, calc(100% - 1.75rem));
     margin-inline: auto;
     display: flex;
@@ -1904,7 +1918,7 @@ a {
     justify-content: space-between;
     gap: 0.65rem;
     padding: 0.65rem 0.85rem;
-    background: rgba(11, 11, 13, 0.86);
+    background: rgba(11, 11, 13, 0.88);
     border: 1px solid var(--hairline);
     backdrop-filter: blur(8px);
   }
@@ -1915,31 +1929,19 @@ a {
     font-weight: 700;
   }
 
-  .child-bubbles-layer {
-    position: static;
-    width: min(1220px, calc(100% - 1.75rem));
-    margin-inline: auto;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(86px, 1fr));
-    justify-items: center;
-    gap: 0.75rem;
-    pointer-events: auto;
-  }
-
-  .child-bubble,
-  .child-bubble.is-visible,
   .child-bubble:hover,
-  .child-bubble.is-selected {
-    position: relative;
-    left: auto;
-    top: auto;
-    transform: scale(1);
-    width: 90px;
-    height: 90px;
+  .child-bubble:focus-visible {
+    transform: translate(-50%, -50%) scale(1.06);
   }
 
   .child-bubble.is-selected {
-    transform: scale(1.08);
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+
+  .child-bubble-label {
+    font-size: 0.62rem;
+    line-height: 1.08;
+    padding: 0 0.2rem;
   }
 
   /* Mobile Scroll Next Btn (bottom-left) & Chibimon (bottom-right) so zero overlap */
@@ -2020,6 +2022,13 @@ a {
 
   .lightbox-frame {
     padding: 1rem 2.3rem;
+  }
+}
+
+@media (hover: none) and (min-width: 640px), (max-width: 959px) and (min-width: 640px) {
+  .hero-stage[data-state="expanded"] .main-bubble.is-active {
+    width: 134px;
+    height: 134px;
   }
 }
 

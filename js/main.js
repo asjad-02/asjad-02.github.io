@@ -339,9 +339,14 @@
       }
     });
 
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
       clearTimeout(hoverIntentTimer);
       clearTimeout(collapseTimer);
+      if (isTouchLike() && activeCatId === cat.id) {
+        collapseStage();
+        return;
+      }
       expandCategory(cat.id, btn);
     });
 
@@ -401,13 +406,8 @@
     const childNodes = Array.from(childLayer.querySelectorAll(".child-bubble"));
     const lines = Array.from(branchSvg.querySelectorAll(".branch-line"));
 
-    if (isTouchLike() || !btn) {
+    if (!btn) {
       branchSvg.innerHTML = "";
-      childNodes.forEach((node) => {
-        node.style.removeProperty("--x");
-        node.style.removeProperty("--y");
-        node.style.removeProperty("--size");
-      });
       return;
     }
 
@@ -418,8 +418,74 @@
     const ox = btnRect.left - stageRect.left + btnRect.width / 2;
     const oy = btnRect.top - stageRect.top + btnRect.height / 2;
     const hubRadius = btnRect.width / 2;
-
     const count = childNodes.length;
+
+    const placeNode = (idx, x, y, bubbleSize) => {
+      const node = childNodes[idx];
+      const line = lines[idx];
+      if (!node) return;
+      node.style.setProperty("--x", `${x.toFixed(1)}px`);
+      node.style.setProperty("--y", `${y.toFixed(1)}px`);
+      node.style.setProperty("--size", `${bubbleSize}px`);
+      if (line) {
+        line.setAttribute("x1", ox.toFixed(1));
+        line.setAttribute("y1", oy.toFixed(1));
+        line.setAttribute("x2", x.toFixed(1));
+        line.setAttribute("y2", y.toFixed(1));
+        const len = Math.hypot(x - ox, y - oy);
+        line.style.strokeDasharray = `${len.toFixed(1)}`;
+        if (!line.dataset.drawn) {
+          line.style.strokeDashoffset = `${len.toFixed(1)}`;
+          requestAnimationFrame(() => {
+            line.style.strokeDashoffset = "0";
+          });
+          line.dataset.drawn = "1";
+        }
+      }
+    };
+
+    // Mobile / Touch Radial Orbit (full circular branching with safe horizontal fit)
+    if (isTouchLike()) {
+      const bubbleSize = count > 8 ? 52 : 58;
+      const halfB = bubbleSize / 2;
+      const padSide = count > 8 ? 8 : 10;
+      const maxRx = Math.max(92, Math.min(ox - halfB - padSide, w - ox - halfB - padSide));
+      let nodeIdx = 0;
+
+      if (count <= 8) {
+        const rx = Math.min(maxRx, hubRadius + halfB + 30);
+        const ry = hubRadius + halfB + 36;
+        for (let k = 0; k < count; k++) {
+          const angle = -Math.PI / 2 + (k / count) * Math.PI * 2;
+          const x = Math.max(halfB + padSide, Math.min(w - halfB - padSide, ox + Math.cos(angle) * rx));
+          const y = Math.max(halfB + 64, Math.min(h - halfB - 14, oy + Math.sin(angle) * ry));
+          placeNode(nodeIdx++, x, y, bubbleSize);
+        }
+      } else {
+        const ring1Count = count <= 10 ? 4 : 5;
+        const ring2Count = count - ring1Count;
+        const rx1 = Math.min(maxRx * 0.63, hubRadius + halfB + 14);
+        const ry1 = hubRadius + halfB + 16;
+        const rx2 = maxRx;
+        const ry2 = ry1 + bubbleSize + 10;
+
+        for (let k = 0; k < ring1Count; k++) {
+          const angle = -Math.PI / 2 + (k / ring1Count) * Math.PI * 2;
+          const x = Math.max(halfB + padSide, Math.min(w - halfB - padSide, ox + Math.cos(angle) * rx1));
+          const y = Math.max(halfB + 64, Math.min(h - halfB - 14, oy + Math.sin(angle) * ry1));
+          placeNode(nodeIdx++, x, y, bubbleSize);
+        }
+        const offsetAngle = Math.PI / ring2Count;
+        for (let k = 0; k < ring2Count; k++) {
+          const angle = -Math.PI / 2 + offsetAngle + (k / ring2Count) * Math.PI * 2;
+          const x = Math.max(halfB + padSide, Math.min(w - halfB - padSide, ox + Math.cos(angle) * rx2));
+          const y = Math.max(halfB + 64, Math.min(h - halfB - 14, oy + Math.sin(angle) * ry2));
+          placeNode(nodeIdx++, x, y, bubbleSize);
+        }
+      }
+      return;
+    }
+
     const bubbleSize = count > 10 ? 78 : 86;
     const halfB = bubbleSize / 2;
 
@@ -462,31 +528,7 @@
 
         const x = Math.max(padL, Math.min(padR, ox + Math.cos(angle) * r));
         const y = Math.max(padT, Math.min(padB, oy + Math.sin(angle) * r));
-
-        const node = childNodes[nodeIdx];
-        const line = lines[nodeIdx];
-
-        node.style.setProperty("--x", `${x.toFixed(1)}px`);
-        node.style.setProperty("--y", `${y.toFixed(1)}px`);
-        node.style.setProperty("--size", `${bubbleSize}px`);
-
-        if (line) {
-          line.setAttribute("x1", ox.toFixed(1));
-          line.setAttribute("y1", oy.toFixed(1));
-          line.setAttribute("x2", x.toFixed(1));
-          line.setAttribute("y2", y.toFixed(1));
-          const len = Math.hypot(x - ox, y - oy);
-          line.style.strokeDasharray = `${len.toFixed(1)}`;
-          if (!line.dataset.drawn) {
-            line.style.strokeDashoffset = `${len.toFixed(1)}`;
-            requestAnimationFrame(() => {
-              line.style.strokeDashoffset = "0";
-            });
-            line.dataset.drawn = "1";
-          }
-        }
-
-        nodeIdx++;
+        placeNode(nodeIdx++, x, y, bubbleSize);
       }
 
       remaining -= take;
@@ -599,15 +641,24 @@
         stopChildPreview();
       });
 
-      child.addEventListener("click", () => {
+      child.addEventListener("click", (e) => {
+        e.stopPropagation();
         if (isTouchLike()) {
           if (selectedChildId !== pid) {
             Array.from(childLayer.querySelectorAll(".child-bubble")).forEach((n) => {
               n.classList.remove("is-selected");
               stopLoopVideo(n.querySelector("video"), n);
             });
+            Array.from(branchSvg.querySelectorAll(".branch-line")).forEach((ln) => {
+              ln.classList.remove("is-highlighted");
+            });
             selectedChildId = pid;
             child.classList.add("is-selected");
+            line.classList.add("is-highlighted");
+
+            const activeTitleEl = btn.querySelector(".main-bubble-title");
+            if (activeTitleEl) activeTitleEl.textContent = proj.shortTitle || proj.title;
+
             if (proj.hoverMode === "video" && proj.preview) {
               startLoopVideo(childVid, proj.preview, child);
               startLoopVideo(btn.querySelector(".main-bubble-vid"), proj.preview, btn);
@@ -617,6 +668,7 @@
               if (activeImg) activeImg.src = proj.poster;
             }
             showHoverBackground(proj);
+            setCaptionProject(proj);
             mobileTitle.textContent = proj.title;
             mobileOpenBtn.href = `project.html?id=${encodeURIComponent(pid)}`;
             mobileOpenBtn.hidden = false;
@@ -631,6 +683,13 @@
 
     layoutAnchoredChildren(btn, cat);
     requestAnimationFrame(() => {
+      if (isTouchLike()) {
+        layoutAnchoredChildren(btn, cat);
+        btn.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "center" });
+        setTimeout(() => {
+          if (activeCatId === cat.id) layoutAnchoredChildren(btn, cat);
+        }, 200);
+      }
       Array.from(childLayer.querySelectorAll(".child-bubble")).forEach((n) => {
         n.classList.add("is-visible");
       });
@@ -671,8 +730,18 @@
   }
 
   if (mobileCollapseBtn) {
-    mobileCollapseBtn.addEventListener("click", collapseStage);
+    mobileCollapseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      collapseStage();
+    });
   }
+
+  stage.addEventListener("click", (e) => {
+    if (!isTouchLike() || !activeCatId) return;
+    if (!e.target.closest(".main-bubble, .child-bubble, .mobile-preview-bar, #chibiCompanion")) {
+      collapseStage();
+    }
+  });
 
   stage.addEventListener("pointerleave", () => {
     if (isTouchLike() || !activeCatId) return;
