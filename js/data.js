@@ -26,6 +26,14 @@ window.PORTFOLIO = {
       "url": "mailto:vforce.asjad@gmail.com",
       "external": false,
       "iconOnly": false
+    },
+    {
+      "id": "resume",
+      "label": "Resume",
+      "url": "assets/docs/Asjad-Saqib-Resume.pdf",
+      "external": false,
+      "iconOnly": false,
+      "download": "Asjad-Saqib-Resume.pdf"
     }
   ],
   "heroVideo": "assets/video/hero/montage-loop.mp4",

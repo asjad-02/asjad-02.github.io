@@ -1003,6 +1003,15 @@ a {
   transform: translateY(-1px);
 }
 
+.social-chip.is-resume {
+  border-color: rgba(229, 159, 75, 0.48);
+  padding: 0 0.8rem;
+}
+
+.social-chip.is-resume svg {
+  color: var(--accent);
+}
+
 .scroll-cue {
   font-family: var(--font-mono);
   font-size: 0.74rem;
